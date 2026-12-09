@@ -1,0 +1,679 @@
+<!DOCTYPE html><html class="light" lang="vi"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Quản trị Admin - Ding Dang Crochet</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#613e37",
+            "tertiary-fixed-dim": "#edbbb1",
+            "outline": "#88736a",
+            "primary-fixed": "#ffdbcd",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#141f01",
+            "tertiary": "#79534b",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-tint": "#974722",
+            "secondary-fixed": "#d9e9b6",
+            "on-error-container": "#93000a",
+            "secondary": "#56633b",
+            "on-primary-container": "#fffbff",
+            "surface-container-highest": "#ffdcc5",
+            "secondary-fixed-dim": "#bdcd9c",
+            "on-secondary-container": "#5b6941",
+            "primary-fixed-dim": "#ffb597",
+            "inverse-on-surface": "#ffede3",
+            "surface-bright": "#fff8f5",
+            "on-tertiary-fixed": "#2f140e",
+            "surface-variant": "#ffdcc5",
+            "primary-container": "#b35d36",
+            "tertiary-container": "#946b62",
+            "surface-dim": "#ffd1b2",
+            "tertiary-fixed": "#ffdad3",
+            "on-background": "#2e1502",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#79310c",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#3e4b26",
+            "on-primary-fixed": "#360f00",
+            "surface-container": "#ffeadd",
+            "on-surface-variant": "#55433c",
+            "surface-container-low": "#fff1e9",
+            "on-tertiary-container": "#fffbff",
+            "background": "#fff8f5",
+            "surface-container-high": "#ffe3d1",
+            "secondary-container": "#d9e9b6",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#dbc1b8",
+            "on-surface": "#2e1502",
+            "surface": "#fff8f5",
+            "inverse-surface": "#472913",
+            "primary": "#944520",
+            "inverse-primary": "#ffb597"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Fraunces"],
+            "display-lg-mobile": ["Fraunces"],
+            "display-lg": ["Fraunces"],
+            "label-lg": ["Nunito"],
+            "body-sm": ["Nunito"],
+            "headline-sm": ["Fraunces"],
+            "title-md": ["Nunito"],
+            "title-lg": ["Nunito"],
+            "headline-lg": ["Fraunces"],
+            "headline-lg-mobile": ["Fraunces"],
+            "body-lg": ["Nunito"],
+            "body-md": ["Nunito"],
+            "label-sm": ["Nunito"]
+          },
+          "fontSize": {
+            "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "display-lg-mobile": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .paper-grain {
+      background-image:
+        radial-gradient(rgba(90, 58, 34, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(90, 58, 34, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    .stitch-card {
+      border: 1.5px dashed rgba(90, 58, 34, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md paper-grain min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Left Admin Sidebar -->
+  <aside class="w-64 shrink-0 bg-surface-container-low border-r border-dashed border-outline-variant min-h-[1024px] flex flex-col justify-between p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-6">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-3 pb-4 border-b border-dashed border-outline-variant">
+        <img alt="Ding Dang Crochet Logo" class="w-10 h-10 rounded-full object-cover border border-dashed border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrAAvjqmdyJn-OFnE2vxAjTgg9KtiMZDTU1CfprViqLGcOhz2KyU1NdcxkscNOFrpLp8aKF3_vAKsmX8keqt70ozgLYUHmhu3rKcVBXeEwPgideo4LZg2q9vZxePUafOJ1E8cX46-UluFd0HpfuHMEuEpaEiWUNK3LCWBE370yxJ36vQ25_EXuYP5YlrTfwtOtEez-7VX3arD0VKHY7yiHwEmZViJa7jB2A8QRID5uViJC4EtA">
+        <div>
+          <span class="font-headline-sm text-title-md text-on-surface block leading-tight">Ding Dang</span>
+          <span class="text-label-sm font-label-sm text-primary">Quản trị viên</span>
+        </div>
+      </a>
+
+      <!-- Sidebar Nav -->
+      <nav class="flex flex-col gap-1.5" aria-label="Menu quản trị">
+        <button type="button" data-tab="overview" class="admin-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-primary text-on-primary text-label-lg font-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[20px]">dashboard</span>
+          <span>Tổng quan</span>
+        </button>
+        <button type="button" data-tab="orders" class="admin-nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-lg font-label-lg transition-colors">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+            <span>Đơn hàng</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm tabular-nums">12</span>
+        </button>
+        <button type="button" data-tab="products" class="admin-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-lg font-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+          <span>Sản phẩm</span>
+        </button>
+        <button type="button" data-tab="customers" class="admin-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-lg font-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[20px]">group</span>
+          <span>Khách hàng</span>
+        </button>
+        <button type="button" data-tab="blog" class="admin-nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-lg font-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[20px]">edit_note</span>
+          <span>Bài viết Blog</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Profile & Storefront Link -->
+    <div class="flex flex-col gap-3 pt-4 border-t border-dashed border-outline-variant">
+      <a href="#" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[18px]">storefront</span>
+        <span>Xem cửa hàng</span>
+      </a>
+      <div class="flex items-center gap-3 px-2 py-1.5">
+        <div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-fixed-variant flex items-center justify-center font-bold text-label-lg">NA</div>
+        <div class="min-w-0">
+          <p class="text-label-lg font-label-lg text-on-surface truncate">Ngọc Anh</p>
+          <p class="text-label-sm font-label-sm text-on-surface-variant truncate">admin@dingdang.vn</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Admin Header -->
+    <header class="bg-surface/90 border-b border-dashed border-outline-variant px-6 md:px-8 py-4 flex items-center justify-between gap-4">
+      <div>
+        <h1 id="page-heading" class="font-headline-md text-headline-md text-on-surface" data-design-text-token="headline-md">Tổng quan cửa hàng</h1>
+        <p class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">Cập nhật hôm nay • 08/12/2026</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="switchAdminTab(&#39;blog&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-dashed border-outline-variant text-label-lg font-label-lg text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[18px]">post_add</span>
+          <span>Đăng bài Blog</span>
+        </button>
+        <button type="button" onclick="switchAdminTab(&#39;products&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-lg font-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span>Thêm sản phẩm</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 md:p-8 pb-24 flex flex-col gap-6">
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="admin-panel flex flex-col gap-6">
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div class="bg-surface-container-lowest stitch-card rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-label-lg font-label-lg text-on-surface-variant">Doanh thu tháng</span>
+              <span class="material-symbols-outlined text-primary">payments</span>
+            </div>
+            <div>
+              <p class="font-headline-sm text-headline-sm text-on-surface tabular-nums">48.650.000₫</p>
+              <p class="text-label-sm font-label-sm text-secondary mt-1 tabular-nums">+18,4% so với tháng trước</p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest stitch-card rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-label-lg font-label-lg text-on-surface-variant">Đơn hàng mới</span>
+              <span class="material-symbols-outlined text-primary">local_mall</span>
+            </div>
+            <div>
+              <p class="font-headline-md text-headline-md text-on-surface tabular-nums">124 đơn</p>
+              <p class="text-label-sm font-label-sm text-primary mt-1 tabular-nums">12 đơn chờ xác nhận</p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest stitch-card rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-label-lg font-label-lg text-on-surface-variant">Sản phẩm đang bán</span>
+              <span class="material-symbols-outlined text-secondary">inventory_2</span>
+            </div>
+            <div>
+              <p class="font-headline-md text-headline-md text-on-surface tabular-nums">42 sản phẩm</p>
+              <p class="text-label-sm font-label-sm text-on-surface-variant mt-1 tabular-nums">3 sản phẩm sắp hết hàng</p>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest stitch-card rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-label-lg font-label-lg text-on-surface-variant">Bài viết hướng dẫn</span>
+              <span class="material-symbols-outlined text-secondary">menu_book</span>
+            </div>
+            <div>
+              <p class="font-headline-md text-headline-md text-on-surface tabular-nums">18 bài viết</p>
+              <p class="text-label-sm font-label-sm text-secondary mt-1 tabular-nums">3.420 lượt đọc tuần này</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders + Top Products -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Đơn hàng gần đây</h2>
+              <button type="button" onclick="switchAdminTab(&#39;orders&#39;)" class="text-label-lg font-label-lg text-primary hover:underline">Xem tất cả</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dashed border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+                    <th class="py-3 pr-4">Mã đơn</th>
+                    <th class="py-3 pr-4">Khách hàng</th>
+                    <th class="py-3 pr-4">Tổng tiền</th>
+                    <th class="py-3 pr-4">Trạng thái</th>
+                    <th class="py-3 text-right">Ngày đặt</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-dashed divide-outline-variant/60 text-body-sm font-body-sm">
+                  <tr>
+                    <td class="py-3.5 pr-4 font-bold text-on-surface tabular-nums">#DD-26085</td>
+                    <td class="py-3.5 pr-4">Trần Bảo Ngọc</td>
+                    <td class="py-3.5 pr-4 font-bold tabular-nums">425.000₫</td>
+                    <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">Chờ xác nhận</span></td>
+                    <td class="py-3.5 text-right text-on-surface-variant tabular-nums">08/12/2026</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 font-bold text-on-surface tabular-nums">#DD-26084</td>
+                    <td class="py-3.5 pr-4">Lê Thảo Vy</td>
+                    <td class="py-3.5 pr-4 font-bold tabular-nums">680.000₫</td>
+                    <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-primary text-label-sm font-label-sm">Đang giao</span></td>
+                    <td class="py-3.5 text-right text-on-surface-variant tabular-nums">07/12/2026</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 font-bold text-on-surface tabular-nums">#DD-26083</td>
+                    <td class="py-3.5 pr-4">Phạm Gia Hân</td>
+                    <td class="py-3.5 pr-4 font-bold tabular-nums">290.000₫</td>
+                    <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Hoàn thành</span></td>
+                    <td class="py-3.5 text-right text-on-surface-variant tabular-nums">07/12/2026</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 pr-4 font-bold text-on-surface tabular-nums">#DD-26082</td>
+                    <td class="py-3.5 pr-4">Nguyễn Minh Thư</td>
+                    <td class="py-3.5 pr-4 font-bold tabular-nums">510.000₫</td>
+                    <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Hoàn thành</span></td>
+                    <td class="py-3.5 text-right text-on-surface-variant tabular-nums">06/12/2026</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-4">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Sản phẩm bán chạy</h2>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdp1EFCfoVp3FdfO4iby-nezbw_zvG_bIi2okvkunAy9BRqYB5fD3SJvMR2D5a4UJEhdFDVVXHUQgc2SVc84PlIsIGwowNmRQLsNqxHaQkkt_L4p6nkb86aigGwdLshjJiDD9MJXLDLojI4xdDr3FrInJbWPjq_6_98Vh7AGlx_TGWshkQRbUEkU0uXI6RpIIfIISvDDAj2EFVlxNGbcGEXSTvf9SWVC0g38Cy1PREfnCFfA" alt="Len Milk Cotton" class="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0">
+                  <div class="min-w-0">
+                    <p class="text-label-lg font-label-lg text-on-surface truncate">Len Milk Cotton 125g</p>
+                    <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">Đã bán 86 cuộn</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-label-lg text-primary tabular-nums shrink-0">35.000₫</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJtRM4e5l_nWrcJi_a10Vka3tffQWlXE-5d0eONKiOws0S5l6COzG_Elr36nCxHwg7nvhNCa81kFmIesff5qXSHqErRn5yvQ-Trhd09dW_JL3-At3N172EHiurgqJL0I3wAfq6kONC5xjooqSPhZ0tUzA-18_ModmykhsibbbsS3IDhlAHc50GIlPK_iAguRfJfGVVBN1VSPiFbMK_jG9MljeY6KB9-ORLy1KwIEHF5b1_" alt="Bộ kim móc" class="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0">
+                  <div class="min-w-0">
+                    <p class="text-label-lg font-label-lg text-on-surface truncate">Bộ kim móc cán gỗ 9 cây</p>
+                    <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">Đã bán 34 bộ</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-label-lg text-primary tabular-nums shrink-0">245.000₫</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdOHW2VVqznYy3ZDg23gB0ZPkfUURSQE3OoYuFFYyQXDjlo6C7JknHPHg60Z64q-Qr0VFGSdWvXKDb8gA8pwnDMBP6WTqLPXREETgqhDrLKRsk4eWU9M4_wDpthGS0Xgj21g9KVLIcA8-f-yvVltFUIEm5F-h9-K9DWFS6_iTQlXd_xDd2jzpbYccpl9BErfkDOagIcSa4Tm_tx5Fs63fzPGaWkcCe3nnNJkyPtoRSrwwAzLWznHJVkgTMtt7H" alt="Thỏ len" class="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0">
+                  <div class="min-w-0">
+                    <p class="text-label-lg font-label-lg text-on-surface truncate">Thú bông Thỏ tai dài</p>
+                    <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">Đã bán 22 bé</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-label-lg text-primary tabular-nums shrink-0">280.000₫</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDERS -->
+      <section id="tab-orders" class="admin-panel hidden flex-col gap-5">
+        <div class="bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary text-label-lg font-label-lg">Tất cả (124)</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-dashed border-outline-variant text-label-lg font-label-lg">Chờ xác nhận (12)</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-dashed border-outline-variant text-label-lg font-label-lg">Đang giao (18)</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-dashed border-outline-variant text-label-lg font-label-lg">Hoàn thành (94)</button>
+            </div>
+            <input type="text" placeholder="Tìm mã đơn hoặc tên khách..." class="px-3.5 py-2 bg-surface border border-dashed border-outline rounded-lg text-body-sm font-body-sm w-full md:w-64">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-dashed border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+                  <th class="py-3 pr-4">Mã đơn</th>
+                  <th class="py-3 pr-4">Khách hàng</th>
+                  <th class="py-3 pr-4">Sản phẩm</th>
+                  <th class="py-3 pr-4">Tổng tiền</th>
+                  <th class="py-3 pr-4">Trạng thái</th>
+                  <th class="py-3 text-right">Cập nhật</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dashed divide-outline-variant/60 text-body-sm font-body-sm">
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">#DD-26085</td>
+                  <td class="py-3.5 pr-4">Trần Bảo Ngọc<span class="block text-label-sm text-on-surface-variant">0908 112 334</span></td>
+                  <td class="py-3.5 pr-4">5x Len Milk Cotton + 1x Kim móc 2.5mm</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">425.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">Chờ xác nhận</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-label-sm font-label-sm">Xác nhận đơn</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">#DD-26084</td>
+                  <td class="py-3.5 pr-4">Lê Thảo Vy<span class="block text-label-sm text-on-surface-variant">0913 778 901</span></td>
+                  <td class="py-3.5 pr-4">1x Túi tote hoa cúc + 2x Len Cotton VN</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">680.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-primary text-label-sm font-label-sm">Đang giao</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant text-label-sm font-label-sm">Chi tiết</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">#DD-26083</td>
+                  <td class="py-3.5 pr-4">Phạm Gia Hân<span class="block text-label-sm text-on-surface-variant">0987 654 321</span></td>
+                  <td class="py-3.5 pr-4">1x Thú bông Thỏ tai dài (Kem)</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">290.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Hoàn thành</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant text-label-sm font-label-sm">Chi tiết</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRODUCTS -->
+      <section id="tab-products" class="admin-panel hidden flex-col gap-5">
+        <div class="bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Danh mục sản phẩm (42)</h2>
+            <button type="button" onclick="showAdminToast(&#39;Đã mở biểu mẫu thêm sản phẩm mới!&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-label-lg font-label-lg">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>Thêm sản phẩm mới</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-dashed border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+                  <th class="py-3 pr-4">Sản phẩm</th>
+                  <th class="py-3 pr-4">Phân loại</th>
+                  <th class="py-3 pr-4">Giá bán</th>
+                  <th class="py-3 pr-4">Tồn kho</th>
+                  <th class="py-3 pr-4">Trạng thái</th>
+                  <th class="py-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dashed divide-outline-variant/60 text-body-sm font-body-sm">
+                <tr>
+                  <td class="py-3.5 pr-4 flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdp1EFCfoVp3FdfO4iby-nezbw_zvG_bIi2okvkunAy9BRqYB5fD3SJvMR2D5a4UJEhdFDVVXHUQgc2SVc84PlIsIGwowNmRQLsNqxHaQkkt_L4p6nkb86aigGwdLshjJiDD9MJXLDLojI4xdDr3FrInJbWPjq_6_98Vh7AGlx_TGWshkQRbUEkU0uXI6RpIIfIISvDDAj2EFVlxNGbcGEXSTvf9SWVC0g38Cy1PREfnCFfA" alt="Len Milk Cotton" class="w-10 h-10 rounded-lg object-cover border border-outline-variant">
+                    <span class="font-bold text-on-surface">Len Milk Cotton 125g (Màu Đất Nung)</span>
+                  </td>
+                  <td class="py-3.5 pr-4">Len sợi</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">35.000₫</td>
+                  <td class="py-3.5 pr-4 tabular-nums">148 cuộn</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Còn hàng</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="text-primary font-bold hover:underline mr-3">Sửa</button><button type="button" class="text-error font-bold hover:underline">Xóa</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJtRM4e5l_nWrcJi_a10Vka3tffQWlXE-5d0eONKiOws0S5l6COzG_Elr36nCxHwg7nvhNCa81kFmIesff5qXSHqErRn5yvQ-Trhd09dW_JL3-At3N172EHiurgqJL0I3wAfq6kONC5xjooqSPhZ0tUzA-18_ModmykhsibbbsS3IDhlAHc50GIlPK_iAguRfJfGVVBN1VSPiFbMK_jG9MljeY6KB9-ORLy1KwIEHF5b1_" alt="Bộ kim móc" class="w-10 h-10 rounded-lg object-cover border border-outline-variant">
+                    <span class="font-bold text-on-surface">Bộ kim móc cán gỗ óc chó (9 size)</span>
+                  </td>
+                  <td class="py-3.5 pr-4">Dụng cụ đan móc</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">245.000₫</td>
+                  <td class="py-3.5 pr-4 tabular-nums">6 bộ</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">Sắp hết</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="text-primary font-bold hover:underline mr-3">Sửa</button><button type="button" class="text-error font-bold hover:underline">Xóa</button></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrD_ZKjZSqTDtQmAJvxrCl13Idv5_rhHxEBZDnwrkmn9LQl7RjZJ1YNlrceqXNoIQD4s36_obtbRiA-L1tXSenMzNZlBmmr1BBDp9l4S8OilHPU-woV02qN95dTvkeHrZCQRiRUYMOpjQOxZB78I9oiapdU_Ttm7VJSE0qtZ-mEDjJ33H673Z6eLWw10vPhjEiVs9598-0vZBGe21cDuGZv-MgbX16Q7YmD8cXLNt4s8UdUOnoDRdaK1Ww" alt="Túi tote hoa cúc" class="w-10 h-10 rounded-lg object-cover border border-outline-variant">
+                    <span class="font-bold text-on-surface">Túi Tote Hoa Cúc Handmade</span>
+                  </td>
+                  <td class="py-3.5 pr-4">Thành phẩm</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">390.000₫</td>
+                  <td class="py-3.5 pr-4 tabular-nums">14 chiếc</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Còn hàng</span></td>
+                  <td class="py-3.5 text-right"><button type="button" class="text-primary font-bold hover:underline mr-3">Sửa</button><button type="button" class="text-error font-bold hover:underline">Xóa</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CUSTOMERS -->
+      <section id="tab-customers" class="admin-panel hidden flex-col gap-5">
+        <div class="bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Danh sách khách hàng (318)</h2>
+            <input type="text" placeholder="Tìm tên, email hoặc số điện thoại..." class="px-3.5 py-2 bg-surface border border-dashed border-outline rounded-lg text-body-sm font-body-sm w-full sm:w-72">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-dashed border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+                  <th class="py-3 pr-4">Khách hàng</th>
+                  <th class="py-3 pr-4">Liên hệ</th>
+                  <th class="py-3 pr-4">Số đơn</th>
+                  <th class="py-3 pr-4">Tổng chi tiêu</th>
+                  <th class="py-3 pr-4">Hạng thành viên</th>
+                  <th class="py-3 text-right">Ngày tham gia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dashed divide-outline-variant/60 text-body-sm font-body-sm">
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold text-on-surface">Trần Bảo Ngọc</td>
+                  <td class="py-3.5 pr-4">baongoc@gmail.com<span class="block text-label-sm text-on-surface-variant">0908 112 334</span></td>
+                  <td class="py-3.5 pr-4 tabular-nums">8 đơn</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">3.450.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">Thân thiết</span></td>
+                  <td class="py-3.5 text-right text-on-surface-variant tabular-nums">12/03/2026</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold text-on-surface">Lê Thảo Vy</td>
+                  <td class="py-3.5 pr-4">thaovy.craft@gmail.com<span class="block text-label-sm text-on-surface-variant">0913 778 901</span></td>
+                  <td class="py-3.5 pr-4 tabular-nums">5 đơn</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">1.920.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Thành viên</span></td>
+                  <td class="py-3.5 text-right text-on-surface-variant tabular-nums">19/06/2026</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4 font-bold text-on-surface">Nguyễn Minh Thư</td>
+                  <td class="py-3.5 pr-4">minhthu@gmail.com<span class="block text-label-sm text-on-surface-variant">0912 345 678</span></td>
+                  <td class="py-3.5 pr-4 tabular-nums">2 đơn</td>
+                  <td class="py-3.5 pr-4 font-bold tabular-nums">640.000₫</td>
+                  <td class="py-3.5 pr-4"><span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-primary text-label-sm font-label-sm">Mới</span></td>
+                  <td class="py-3.5 text-right text-on-surface-variant tabular-nums">28/11/2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: BLOG PUBLISHER -->
+      <section id="tab-blog" class="admin-panel hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Compose New Blog Form -->
+        <form class="lg:col-span-7 bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-4" onsubmit="publishBlogPost(event)">
+          <div class="flex items-center justify-between pb-3 border-b border-dashed border-outline-variant">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Soạn &amp; Đăng bài Blog mới</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">Sổ tay hướng dẫn</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="blog-title-input" class="text-label-lg font-label-lg text-on-surface">Tiêu đề bài viết</label>
+            <input id="blog-title-input" type="text" required placeholder="VD: Cách móc mũ bucket len Cotton Việt Nam cho mùa hè" class="w-full px-3.5 py-2.5 bg-surface border border-dashed border-outline rounded-lg text-body-md font-body-md">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="blog-cat-input" class="text-label-lg font-label-lg text-on-surface">Chuyên mục</label>
+              <select id="blog-cat-input" class="w-full px-3.5 py-2.5 bg-surface border border-dashed border-outline rounded-lg text-body-md font-body-md">
+                <option>Cơ bản cho người mới</option>
+                <option>Móc thú bông (Amigurumi)</option>
+                <option>Túi &amp; Phụ kiện</option>
+                <option>Chọn len &amp; Mẹo hay</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="blog-level-input" class="text-label-lg font-label-lg text-on-surface">Độ khó &amp; Thời gian đọc</label>
+              <input id="blog-level-input" type="text" value="Cơ bản • 12 phút đọc" class="w-full px-3.5 py-2.5 bg-surface border border-dashed border-outline rounded-lg text-body-md font-body-md">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="blog-content-input" class="text-label-lg font-label-lg text-on-surface">Nội dung hướng dẫn &amp; Chart mũi móc</label>
+            <textarea id="blog-content-input" rows="6" required placeholder="Nhập nguyên liệu cần chuẩn bị, các bước móc (MR, X, V, A) và lưu ý..." class="w-full px-3.5 py-2.5 bg-surface border border-dashed border-outline rounded-lg text-body-md font-body-md"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="showAdminToast(&#39;Đã lưu bản nháp bài viết!&#39;)" class="px-4 py-2.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant text-label-lg font-label-lg text-on-surface">
+              Lưu nháp
+            </button>
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-lg font-label-lg">
+              <span class="material-symbols-outlined text-[18px]">publish</span>
+              <span>Xuất bản bài viết</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Published Posts -->
+        <div class="lg:col-span-5 bg-surface-container-lowest stitch-card rounded-xl p-6 flex flex-col gap-4">
+          <h3 class="font-headline-sm text-headline-sm text-on-surface">Bài viết đã đăng (18)</h3>
+          <div id="admin-blog-list" class="flex flex-col gap-3">
+            <div class="p-3.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant flex items-start justify-between gap-3">
+              <div>
+                <p class="text-label-lg font-label-lg text-on-surface">Hướng dẫn móc Thỏ Con tai dài</p>
+                <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums mt-0.5">Móc thú bông • 05/12/2026</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm shrink-0">Đã đăng</span>
+            </div>
+            <div class="p-3.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant flex items-start justify-between gap-3">
+              <div>
+                <p class="text-label-lg font-label-lg text-on-surface">Cách tạo Vòng tròn ma thuật (MR)</p>
+                <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums mt-0.5">Cơ bản • 02/12/2026</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm shrink-0">Đã đăng</span>
+            </div>
+            <div class="p-3.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant flex items-start justify-between gap-3">
+              <div>
+                <p class="text-label-lg font-label-lg text-on-surface">Phân biệt Milk Cotton &amp; Nhung Đũa</p>
+                <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums mt-0.5">Chọn len • 28/11/2026</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm shrink-0">Đã đăng</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Toast -->
+      <div id="admin-toast" class="hidden fixed bottom-6 right-6 z-50 items-center gap-2 px-4 py-3 rounded-lg bg-inverse-surface text-inverse-on-surface text-body-sm font-body-sm shadow-lg">
+        <span class="material-symbols-outlined text-[18px] text-inverse-primary">check_circle</span>
+        <span id="admin-toast-msg">Thao tác thành công!</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const navButtons = document.querySelectorAll('.admin-nav-btn');
+    const panels = document.querySelectorAll('.admin-panel');
+    const pageHeading = document.getElementById('page-heading');
+    const titles = {
+      overview: 'Tổng quan cửa hàng',
+      orders: 'Quản lý Đơn hàng',
+      products: 'Quản lý Sản phẩm',
+      customers: 'Quản lý Khách hàng',
+      blog: 'Quản lý & Đăng tải Blog'
+    };
+
+    function switchAdminTab(tabName) {
+      pageHeading.textContent = titles[tabName] || 'Quản trị';
+      navButtons.forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-primary');
+        } else {
+          btn.classList.remove('bg-primary', 'text-on-primary');
+          btn.classList.add('text-on-surface-variant', 'hover:bg-surface-container', 'hover:text-primary');
+        }
+      });
+      panels.forEach(panel => {
+        if (panel.id === `tab-${tabName}`) {
+          panel.classList.remove('hidden');
+          panel.classList.add(tabName === 'blog' ? 'grid' : 'flex');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex', 'grid');
+        }
+      });
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
+    });
+
+    function showAdminToast(msg) {
+      const toast = document.getElementById('admin-toast');
+      document.getElementById('admin-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function publishBlogPost(e) {
+      e.preventDefault();
+      const title = document.getElementById('blog-title-input').value.trim();
+      const cat = document.getElementById('blog-cat-input').value;
+      if (!title) return;
+      const list = document.getElementById('admin-blog-list');
+      const item = document.createElement('div');
+      item.className = 'p-3.5 rounded-lg bg-surface-container-low border border-dashed border-outline-variant flex items-start justify-between gap-3';
+      item.innerHTML = `
+        <div>
+          <p class="text-label-lg font-label-lg text-on-surface">${title}</p>
+          <p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums mt-0.5">${cat} • Vừa xong</p>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm shrink-0">Mới đăng</span>`;
+      list.prepend(item);
+      e.target.reset();
+      showAdminToast('Đã xuất bản bài viết hướng dẫn lên Blog!');
+    }
+  </script>
+
+
+</body></html>

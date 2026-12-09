@@ -1,0 +1,128 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/ding-dang-crochet/backend/internal/config"
+	"github.com/ding-dang-crochet/backend/internal/database"
+	"github.com/ding-dang-crochet/backend/internal/handlers"
+	"github.com/ding-dang-crochet/backend/internal/middleware"
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	cfg := config.Load()
+
+	if cfg.AppEnv == "production" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+
+	ctx := context.Background()
+	dbPool, err := database.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("database init error: %v", err)
+	}
+	defer dbPool.Close()
+
+	if err := database.MigrateAndSeed(ctx, dbPool, cfg.AdminEmail, cfg.AdminPassword); err != nil {
+		log.Fatalf("migration error: %v", err)
+	}
+
+	router := gin.New()
+	router.Use(gin.Logger(), gin.Recovery())
+	router.Use(middleware.SecurityHeaders())
+	router.Use(middleware.VerifyOriginSecret(cfg.OriginSecret))
+	_ = router.SetTrustedProxies(nil)
+
+	authHandler := &handlers.AuthHandler{DB: dbPool, JWTSecret: cfg.JWTSecret}
+	productHandler := &handlers.ProductHandler{DB: dbPool}
+	orderHandler := &handlers.OrderHandler{DB: dbPool}
+	blogHandler := &handlers.BlogHandler{DB: dbPool}
+	uploadHandler := &handlers.UploadHandler{UploadDir: "/data/uploads"}
+
+	api := router.Group("/api")
+	{
+		api.GET("/health", func(c *gin.Context) {
+			pingCtx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+			defer cancel()
+			if err := dbPool.Ping(pingCtx); err != nil {
+				c.JSON(http.StatusServiceUnavailable, gin.H{"status": "degraded", "database": "unreachable"})
+				return
+			}
+			c.JSON(http.StatusOK, gin.H{
+				"status":      "ok",
+				"service":     "ding-dang-crochet-api",
+				"environment": cfg.AppEnv,
+			})
+		})
+
+		// Auth routes
+		api.POST("/auth/register", authHandler.Register)
+		api.POST("/auth/login", authHandler.Login)
+		api.POST("/auth/forgot-password", authHandler.ForgotPassword)
+		api.GET("/auth/me", middleware.RequireAuth(cfg.JWTSecret), authHandler.Me)
+
+		// Public product, blog & uploaded image serving
+		api.GET("/products", productHandler.List)
+		api.GET("/products/:id", productHandler.GetByID)
+		api.GET("/posts", blogHandler.List)
+		api.GET("/posts/:id", blogHandler.GetByID)
+		api.GET("/uploads/:filename", uploadHandler.ServeImage)
+
+		// Authenticated customer/admin order routes
+		authRoutes := api.Group("/")
+		authRoutes.Use(middleware.RequireAuth(cfg.JWTSecret))
+		{
+			authRoutes.POST("/orders", orderHandler.Create)
+			authRoutes.GET("/orders", orderHandler.List)
+		}
+
+		// Admin-only product, order, user & blog management
+		adminRoutes := api.Group("/admin")
+		adminRoutes.Use(middleware.RequireAuth(cfg.JWTSecret), middleware.RequireAdmin())
+		{
+			adminRoutes.POST("/products", productHandler.Create)
+			adminRoutes.PUT("/products/:id", productHandler.Update)
+			adminRoutes.DELETE("/products/:id", productHandler.Delete)
+			adminRoutes.PATCH("/orders/:id/status", orderHandler.UpdateStatus)
+			adminRoutes.GET("/users", authHandler.ListUsers)
+			adminRoutes.POST("/posts", blogHandler.Create)
+			adminRoutes.DELETE("/posts/:id", blogHandler.Delete)
+			adminRoutes.POST("/upload", uploadHandler.UploadImage)
+		}
+	}
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	go func() {
+		log.Printf("Ding Dang Crochet Go API listening on :%s (%s)", cfg.Port, cfg.AppEnv)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server error: %v", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+
+	log.Println("Shutting down server gracefully...")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		log.Fatalf("forced shutdown: %v", err)
+	}
+}

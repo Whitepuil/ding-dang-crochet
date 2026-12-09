@@ -1,0 +1,198 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, getToken, setToken } from './api';
+import Footer from './components/Footer';
+import Navbar from './components/Navbar';
+import AdminPage from './pages/AdminPage';
+import AuthPage from './pages/AuthPage';
+import BlogPage from './pages/BlogPage';
+import CheckoutPage from './pages/CheckoutPage';
+import HomePage from './pages/HomePage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import ShopPage from './pages/ShopPage';
+import type { BlogPost, CartItem, Product, User } from './types';
+
+const LOGIN_REDIRECT_MS = 3000;
+
+export default function App() {
+  const [path, setPath] = useState<string>(() => window.location.pathname);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const redirectTimerRef = useRef<number | null>(null);
+
+  const navigate = (to: string) => {
+    const nextPath = to.split('?')[0];
+    if (to !== window.location.pathname + window.location.search) {
+      window.history.pushState({}, '', to);
+      setPath(nextPath);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
+  const refreshStoreData = async () => {
+    try {
+      const [prodRes, postRes] = await Promise.all([api.listProducts(), api.listPosts()]);
+      setProducts(prodRes.products);
+      setPosts(postRes.posts);
+    } catch {
+      // ignore initial offline error
+    }
+  };
+
+  useEffect(() => {
+    refreshStoreData();
+    if (getToken()) {
+      api
+        .me()
+        .then((res) => setUser(res.user))
+        .catch(() => {
+          setToken(null);
+          setUser(null);
+        });
+    }
+  }, []);
+
+  const showToast = (msg: string, duration = 2800) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), duration);
+  };
+
+  const addToCart = (product: Product, qty = 1): boolean => {
+    if (!user) {
+      showToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!', LOGIN_REDIRECT_MS);
+      if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = window.setTimeout(() => {
+        redirectTimerRef.current = null;
+        navigate('/auth?mode=register');
+      }, LOGIN_REDIRECT_MS);
+      return false;
+    }
+    setCart((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: Math.min(item.quantity + qty, product.stock) }
+            : item
+        );
+      }
+      return [...prev, { product, quantity: Math.min(qty, product.stock) }];
+    });
+    showToast(`Đã thêm "${product.name}" vào giỏ hàng`);
+    return true;
+  };
+
+  const updateCartQty = (productId: number, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, quantity: Math.min(Math.max(0, item.quantity + delta), item.product.stock) }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleLogout = () => {
+    setToken(null);
+    setUser(null);
+    setCart([]);
+    showToast('Đã đăng xuất');
+    navigate('/');
+  };
+
+  const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
+
+  // Isolated Admin Portal (no storefront header/footer)
+  if (path.startsWith('/admin')) {
+    return (
+      <AdminPage
+        onNavigate={navigate}
+        onLogout={() => {
+          setToken(null);
+          setUser(null);
+          setCart([]);
+        }}
+      />
+    );
+  }
+
+  // Standalone Auth Page (no header/footer)
+  if (path.startsWith('/auth')) {
+    return (
+      <AuthPage
+        onAuthSuccess={(u) => {
+          setUser(u);
+          showToast(`Chào mừng ${u.full_name}!`);
+        }}
+        onNavigate={navigate}
+      />
+    );
+  }
+
+  const productMatch = path.match(/^\/product\/(\d+)/);
+  const productId = productMatch ? Number(productMatch[1]) : null;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+      <Navbar
+        currentPath={path}
+        cartCount={cartCount}
+        user={user}
+        onNavigate={navigate}
+        onLogout={handleLogout}
+      />
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-full bg-inverse-surface text-inverse-on-surface text-sm font-bold shadow-lg">
+          {toast}
+        </div>
+      )}
+
+      <div className="flex-1">
+        {productId ? (
+          <ProductDetailPage
+            productId={productId}
+            allProducts={products}
+            onNavigate={navigate}
+            onAddToCart={addToCart}
+          />
+        ) : path.startsWith('/shop') ? (
+          <ShopPage products={products} onNavigate={navigate} onAddToCart={addToCart} />
+        ) : path.startsWith('/checkout') ? (
+          <CheckoutPage
+            cart={cart}
+            user={user}
+            onUpdateQty={updateCartQty}
+            onClearCart={() => setCart([])}
+            onOrderCreated={refreshStoreData}
+            onNavigate={navigate}
+          />
+        ) : path.startsWith('/blog') ? (
+          <BlogPage posts={posts} />
+        ) : (
+          <HomePage
+            products={products}
+            posts={posts}
+            onNavigate={navigate}
+            onAddToCart={addToCart}
+          />
+        )}
+      </div>
+
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+}

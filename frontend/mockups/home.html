@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Ding Dang Crochet — Tiệm Len &amp; Đồ Thủ Công Ấm Áp</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#613e37",
+            "tertiary-fixed-dim": "#edbbb1",
+            "outline": "#88736a",
+            "primary-fixed": "#ffdbcd",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#141f01",
+            "tertiary": "#79534b",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-tint": "#974722",
+            "secondary-fixed": "#d9e9b6",
+            "on-error-container": "#93000a",
+            "secondary": "#56633b",
+            "on-primary-container": "#fffbff",
+            "surface-container-highest": "#ffdcc5",
+            "secondary-fixed-dim": "#bdcd9c",
+            "on-secondary-container": "#5b6941",
+            "primary-fixed-dim": "#ffb597",
+            "inverse-on-surface": "#ffede3",
+            "surface-bright": "#fff8f5",
+            "on-tertiary-fixed": "#2f140e",
+            "surface-variant": "#ffdcc5",
+            "primary-container": "#b35d36",
+            "tertiary-container": "#946b62",
+            "surface-dim": "#ffd1b2",
+            "tertiary-fixed": "#ffdad3",
+            "on-background": "#2e1502",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#79310c",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#3e4b26",
+            "on-primary-fixed": "#360f00",
+            "surface-container": "#ffeadd",
+            "on-surface-variant": "#55433c",
+            "surface-container-low": "#fff1e9",
+            "on-tertiary-container": "#fffbff",
+            "background": "#fff8f5",
+            "surface-container-high": "#ffe3d1",
+            "secondary-container": "#d9e9b6",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#dbc1b8",
+            "on-surface": "#2e1502",
+            "surface": "#fff8f5",
+            "inverse-surface": "#472913",
+            "primary": "#944520",
+            "inverse-primary": "#ffb597"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Fraunces"],
+            "display-lg-mobile": ["Fraunces"],
+            "display-lg": ["Fraunces"],
+            "label-lg": ["Nunito"],
+            "body-sm": ["Nunito"],
+            "headline-sm": ["Fraunces"],
+            "title-md": ["Nunito"],
+            "title-lg": ["Nunito"],
+            "headline-lg": ["Fraunces"],
+            "headline-lg-mobile": ["Fraunces"],
+            "body-lg": ["Nunito"],
+            "body-md": ["Nunito"],
+            "label-sm": ["Nunito"]
+          },
+          "fontSize": {
+            "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "display-lg-mobile": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md">
+<div class="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center py-4">
+<!-- Brand Logo -->
+<a class="flex items-center gap-3 group" href="#">
+<img alt="Ding Dang Crochet Stamp Logo" class="w-11 h-11 rounded-full object-cover border border-dashed border-outline-variant transition-transform duration-200 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida/ALJJyrAAvjqmdyJn-OFnE2vxAjTgg9KtiMZDTU1CfprViqLGcOhz2KyU1NdcxkscNOFrpLp8aKF3_vAKsmX8keqt70ozgLYUHmhu3rKcVBXeEwPgideo4LZg2q9vZxePUafOJ1E8cX46-UluFd0HpfuHMEuEpaEiWUNK3LCWBE370yxJ36vQ25_EXuYP5YlrTfwtOtEez-7VX3arD0VKHY7yiHwEmZViJa7jB2A8QRID5uViJC4EtA">
+<span class="text-title-lg font-headline-sm font-extrabold tracking-tight text-on-surface">Ding Dang Crochet</span>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-label-lg font-label-lg text-primary font-bold border-b-2 border-primary pb-1 transition-colors duration-200" href="#">Trang chủ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#cua-hang">Cửa hàng</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#ve-chung-toi">Về chúng tôi</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#lien-he">Liên hệ</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<button class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary px-3 py-1.5 rounded-full border border-dashed border-outline-variant transition-colors duration-200" id="lang-toggle" type="button">
+          EN | <span class="text-primary font-bold">VI</span>
+</button>
+<button aria-label="Giỏ hàng" class="relative p-2 rounded-full hover:bg-surface-container transition-colors duration-200 active:scale-95" id="cart-btn" type="button">
+<span class="material-symbols-outlined text-on-surface">shopping_bag</span>
+<span class="absolute -top-0.5 -right-0.5 bg-primary text-on-primary text-label-sm font-label-sm w-5 h-5 rounded-full flex items-center justify-center" id="cart-badge">2</span>
+</button>
+<button aria-label="Menu" class="md:hidden p-2 rounded-lg text-on-surface hover:bg-surface-container" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+<!-- Mobile Navigation Drawer -->
+<div class="hidden md:hidden bg-surface-container-low px-6 py-4 space-y-3" id="mobile-menu">
+<a class="block text-label-lg font-label-lg text-primary font-bold" href="#">Trang chủ</a>
+<a class="block text-label-lg font-label-lg text-on-surface-variant" href="#cua-hang">Cửa hàng</a>
+<a class="block text-label-lg font-label-lg text-on-surface-variant" href="#ve-chung-toi">Về chúng tôi</a>
+<a class="block text-label-lg font-label-lg text-on-surface-variant" href="#lien-he">Liên hệ</a>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-surface py-12 md:py-20">
+<div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-6 space-y-6">
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-base">eco</span>
+<span>Thủ công tỉ mỉ từ sợi len tự nhiên</span>
+</div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">
+            Gửi gắm hơi ấm trong từng mũi móc thủ công
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+            Khám phá góc nhỏ của những cuộn len mềm mại, dụng cụ đan móc tinh tế và các món quà handmade được làm bằng cả trái tim.
+          </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="inline-flex items-center gap-2 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-7 py-3.5 rounded-lg transition-all duration-200 active:scale-95" href="#cua-hang">
+<span>Khám phá ngay</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface hover:bg-surface-container-low text-on-surface font-label-lg text-label-lg px-6 py-3.5 rounded-lg border-2 border-dashed border-outline transition-all duration-200" href="#ve-chung-toi">
+<span>Câu chuyện tiệm len</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-6 relative">
+<div class="bg-surface-container p-4 md:p-6 rounded-xl border-2 border-dashed border-outline-variant">
+<img class="w-full h-80 md:h-[420px] object-cover rounded-lg" data-alt="A cozy flat-lay illustration and photograph of soft cream, terracotta, and sage green yarn balls arranged with a wooden crochet hook and dried botanical sprigs on warm kraft paper. Soft natural morning sunlight casts gentle shadows, evoking a nostalgic, handmade craft studio aesthetic with warm earthy tones." src="https://lh3.googleusercontent.com/aida/ALJJyrCTUpUn5DV7YqrRxNpdLxpXinBaZXjpH9P_2YNIyZk2Z-UXvjfr9EA-Yz5m3gDGlZ0B-wA33uIKNfklLvc-b6Qp6hD9sP2PQzK696SL52_sqw5VKJTBD2udlVqS0vP7im9mc8L14e1I_dmQld_1e9XAgTQ8NBJl51jkecK-TKfb_Zfx2mkYwfyviR6hZmV_w2JV00gsy0_lJb4IZpnkykADf56Q4qxPx8TIRL7p6yrSqxNwFw">
+</div>
+<div class="hidden sm:flex items-center gap-3 absolute -bottom-4 -left-4 bg-surface-container-lowest px-5 py-3 rounded-xl border-2 border-dashed border-outline-variant">
+<span class="material-symbols-outlined text-primary">verified</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface">100% Handmade</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Đan móc thủ công tại Việt Nam</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Category Tiles (4 Categories) -->
+<section class="py-14 bg-surface-container-low border-y-2 border-dashed border-outline-variant">
+<div class="max-w-7xl mx-auto px-4 md:px-8">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+<div>
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Danh mục sản phẩm</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">Bạn đang tìm kiếm điều gì?</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+            Từ nguyên liệu đan móc đến những món quà nhỏ xinh sẵn sàng trao tay.
+          </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Category 1 -->
+<a class="group bg-surface p-5 rounded-xl border-2 border-dashed border-outline-variant hover:border-primary transition-all duration-200 flex flex-col" href="#cua-hang">
+<div class="overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Soft skeins of natural cotton and milk cotton yarn in warm terracotta, cream, and sage green stacked neatly in a woven basket on a kraft paper surface, bathed in cozy warm studio lighting." src="https://lh3.googleusercontent.com/aida/ALJJyrBByIbAW9LAOHMaBCsGzS94Mx5uN_3j8bC2Y4jX3xmwlckejCS-Yk9cRlo6z4wwobJ0r-3oSOFGhNA1aT7RHoY2yTTdCZR2g24Q-yIh8h1scdWwXXsDPYNHzz5TlaXjoB6D9sBg4kI1ySTmVIQrX2Ts0_Qf6jGTjGOCrcBxNJw_Rab702bjWKK_j2dqss0Izm9oV7dTaQCucGv6_XJIOl9XWoTJjTYvDoLBHxbv02LydSH6pA">
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Len sợi</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Cotton sữa, len nhung, sợi tự nhiên</p>
+</a>
+<!-- Category 2 -->
+<a class="group bg-surface p-5 rounded-xl border-2 border-dashed border-outline-variant hover:border-primary transition-all duration-200 flex flex-col" href="#cua-hang">
+<div class="overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Ergonomic wooden and bamboo crochet hooks, vintage brass embroidery scissors, and stitch markers arranged neatly on a warm cream linen cloth with soft natural lighting." src="https://lh3.googleusercontent.com/aida/ALJJyrCK5A6F1lobJQj9eObA2KU3R2PFWNAZ0mEOojI4SV1hvXDy24_QWzWJHLCrSI2OvBOZfvHri2OuXiIQklgcdZ5aISUjpNM7m1MS52Op0bn8sieYBW7OKivQvA4A3y9lmWW4u59DvC7xfaSYk--0nmyUH-NubRxR-rAAHND-2CXVXMr5c2_tY_xep9Kxea_mqXJEHcJVN20peTg6_sCekHR0ayg8Tmh_0kj4iFw5GK2Aebfpkg">
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Dụng cụ đan móc</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Kim móc gỗ, kéo bấm, ghim đánh dấu</p>
+</a>
+<!-- Category 3 -->
+<a class="group bg-surface p-5 rounded-xl border-2 border-dashed border-outline-variant hover:border-primary transition-all duration-200 flex flex-col" href="#cua-hang">
+<div class="overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Adorable handmade crochet amigurumi bunny and potted tulip flower in warm pastel cream and blush tones sitting on a rustic wooden table with soft morning light." src="https://lh3.googleusercontent.com/aida/ALJJyrDzbXdKvRJ9Nw-3uWr3SfvhM--2mVTH9sv9ugmuf0YdjeXZ6MJKVeAhLh2wtgkrDAsOK7VRikYSHWdvz5fDgtR_aMH66vGArKteUE1VMYLkAdpxmAwaN80XQcPxYNj5LM7E4AVwbvdofoIvRY0iU4SA_mwhjSW8VAEOSEqnAB-Q8aWgyDrekqE0jkgBs9xVW5nEOElbbpXeJ5oU1udkuVAgDoXvVAPk8_TzI7nPHYtPCEhO">
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Sản phẩm thủ công</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Thú bông len, hoa len, túi tote móc</p>
+</a>
+<!-- Category 4 -->
+<a class="group bg-surface p-5 rounded-xl border-2 border-dashed border-outline-variant hover:border-primary transition-all duration-200 flex flex-col" href="#cua-hang">
+<div class="overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Cute kraft paper notebooks, hand-stamped botanical stickers, and pastel washi tapes arranged with a small crochet bookmark on a cozy desk in warm light." src="https://lh3.googleusercontent.com/aida/ALJJyrBa-Tf7hy0DM1kPXG2oI-thz8wBj4MVWefIQf9SUvIJQpW2cL_ndGhvrKLJLJSxbcHP4_bKNlHDoDlcv1yWOW7gWWyc15duzz6QDlOuXGpkBhJA0KtmaWCEkKarZqOWrN3EFmHpVRgjd88ZrVA6ECD2s3rews4a5mZAS-OB5lyvCOb7Xm2ML1VAy8U22ac3dm1SAam4ECSeUhLJYCCdbE9POUydMblRSjIrDHdPnCzH96xr">
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Văn phòng phẩm dễ thương</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Sổ tay kraft, sticker, kẹp sách len</p>
+</a>
+</div>
+</div>
+</section>
+<!-- Featured Products Grid -->
+<section class="py-16 bg-surface" id="cua-hang">
+<div class="max-w-7xl mx-auto px-4 md:px-8">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+<div>
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Góc nhỏ yêu thích</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">Sản phẩm nổi bật</h2>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:underline" href="#cua-hang">
+<span>Xem tất cả sản phẩm</span>
+<span class="material-symbols-outlined text-lg">chevron_right</span>
+</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Product 1 -->
+<article class="bg-surface-container-low rounded-xl border-2 border-dashed border-outline-variant p-5 flex flex-col justify-between transition-all duration-200 hover:border-primary">
+<div>
+<div class="relative overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-60 object-cover" data-alt="A charming handmade crochet bunny plushie wearing a tiny terracotta knit scarf, photographed on a warm cream surface with soft natural shadows." src="https://lh3.googleusercontent.com/aida/ALJJyrBYoea5e_u5ThC83NPkObQKo6R_rMf1GVgXZzxddjDfZ5e_sh8Uw8GpUOCKU0mxtNnIBsxrB6wQwD-M3v5KfK5WMayVfynDbpEvBcAyzkMt4SO_5cWejtKc7JCJK5n7J_t1o83EAOjgLCSZUwhvrjk7hFxSwWSDj1eCcSPvHNZtuaGuTEfqXkMvI9j24z8mlRhpmiqCKg18DIr1kZlTMaG_BK98pohMmLROGw5qxBY5jati5A">
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-3 py-1 rounded-full">Bán chạy</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Thỏ Len Tai Dài Quàng Khăn</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Sợi cotton sữa mềm mịn, an toàn cho bé.</p>
+</div>
+<div class="flex items-center justify-between mt-5 pt-4 border-t border-dashed border-outline-variant">
+<span class="font-headline-sm text-headline-sm text-primary">145.000đ</span>
+<button class="add-to-cart-btn inline-flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">add_shopping_cart</span>
+<span>Thêm</span>
+</button>
+</div>
+</article>
+<!-- Product 2 -->
+<article class="bg-surface-container-low rounded-xl border-2 border-dashed border-outline-variant p-5 flex flex-col justify-between transition-all duration-200 hover:border-primary">
+<div>
+<div class="relative overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-60 object-cover" data-alt="A set of five pastel milk cotton yarn skeins in cream, blush pink, sage green, and warm ochre tied with a kraft paper label, soft studio lighting." src="https://lh3.googleusercontent.com/aida/ALJJyrDWuIb-DBBAeOGthSOXl1A_DRkSSor7TCA1ICiGKzdBBMmTBjJJPssov95ct-Dj-xM2tTVV_GBe9IodFhe2GfIBtXNnURi9jkYwTcWSWrxwVXht1whlRGTNMJn5k5BG-Xq-4eeGz_DoUlQrymK_SZX8ji_fkIf9u0IYYHJO8ds6GGi3OprBaFFSE_P8IYTzIILxgFlRjvs9_i_T8lABORRgN-puAY1VMZEUClqy1VOFrCTP5w">
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-3 py-1 rounded-full">Mới về</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Set 5 Cuộn Len Cotton Sữa 50g</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Bảng màu pastel dịu mắt, không xù lông.</p>
+</div>
+<div class="flex items-center justify-between mt-5 pt-4 border-t border-dashed border-outline-variant">
+<span class="font-headline-sm text-headline-sm text-primary">85.000đ</span>
+<button class="add-to-cart-btn inline-flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">add_shopping_cart</span>
+<span>Thêm</span>
+</button>
+</div>
+</article>
+<!-- Product 3 -->
+<article class="bg-surface-container-low rounded-xl border-2 border-dashed border-outline-variant p-5 flex flex-col justify-between transition-all duration-200 hover:border-primary">
+<div>
+<div class="relative overflow-hidden rounded-lg mb-4 bg-surface-container">
+<img class="w-full h-60 object-cover" data-alt="A handmade crochet tulip flower pot with three blush pink and cream blooms in a tiny terracotta-colored crochet pot on a cozy wooden desk." src="https://lh3.googleusercontent.com/aida/ALJJyrA0ZNZ6brHI47ud_klTI6JHGs0nxFLegtwyUvdvCjre5yYxadKAwmueuz1KXVWK13MPQW26Fna-AdjQXM_EsXAzKIH946N3yk9272i8YWa1e0e5l89b625uscZZmehICqrut5V06MZjYS1cQVjynVcSydvzUNJ6GkI-HBZJ56iEqDuCYz9NVeOXdglseHS19VuR5qMi8bpg9zAIKiLnXQhznsL8iFJDBfo2eBFs0HmpTu1WPg">
+<span class="absolute top-3 left-3 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-3 py-1 rounded-full">Quà tặng</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Chậu Hoa Tulip Len Để Bàn</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Trang trí góc học tập, làm việc thêm xinh.</p>
+</div>
+<div class="flex items-center justify-between mt-5 pt-4 border-t border-dashed border-outline-variant">
+<span class="font-headline-sm text-headline-sm text-primary">115.000đ</span>
+<button class="add-to-cart-btn inline-flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">add_shopping_cart</span>
+<span>Thêm</span>
+</button>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- 'Câu chuyện của chúng mình' (Our Story) Strip -->
+<section class="py-16 bg-surface-container border-y-2 border-dashed border-outline-variant" id="ve-chung-toi">
+<div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-5">
+<div class="bg-surface p-3 rounded-xl border-2 border-dashed border-outline">
+<img class="w-full h-80 object-cover rounded-lg" data-alt="Warm overhead shot of hands crocheting a cream and terracotta granny square blanket on a wooden table beside a ceramic mug of tea and a notebook, cozy craft studio atmosphere." src="https://lh3.googleusercontent.com/aida/ALJJyrDJtRM4e5l_nWrcJi_a10Vka3tffQWlXE-5d0eONKiOws0S5l6COzG_Elr36nCxHwg7nvhNCa81kFmIesff5qXSHqErRn5yvQ-Trhd09dW_JL3-At3N172EHiurgqJL0I3wAfq6kONC5xjooqSPhZ0tUzA-18_ModmykhsibbbsS3IDhlAHc50GIlPK_iAguRfJfGVVBN1VSPiFbMK_jG9MljeY6KB9-ORLy1KwIEHF5b1_">
+</div>
+</div>
+<div class="lg:col-span-7 space-y-5">
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Câu chuyện của chúng mình</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
+            Từ niềm đam mê đan móc nhỏ bé đến tiệm len ấm áp
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Ding Dang Crochet ra đời từ những buổi chiều thong thả bên tách trà ấm và cuộn len mềm. Chúng mình tin rằng mỗi sản phẩm thủ công đều mang theo một câu chuyện riêng, gửi gắm sự kiên nhẫn và niềm vui đến người nhận.
+          </p>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Dù bạn là người mới bắt đầu tập móc mũi đầu tiên hay đang tìm kiếm một món quà thật đặc biệt, Ding Dang luôn sẵn sàng đồng hành cùng bạn.
+          </p>
+</div>
+</div>
+</section>
+<!-- 'Vì sao chọn Ding Dang?' (Why Choose Us) -->
+<section class="py-16 bg-surface">
+<div class="max-w-7xl mx-auto px-4 md:px-8">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">Cam kết của tiệm</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mt-1">Vì sao chọn Ding Dang?</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-surface-container-low p-7 rounded-xl border-2 border-dashed border-outline-variant text-center space-y-3">
+<div class="w-14 h-14 mx-auto rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">favorite</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Thủ công tỉ mỉ</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Từng mũi móc đều được chăm chút cẩn thận, chắc chắn và đều đẹp.</p>
+</div>
+<div class="bg-surface-container-low p-7 rounded-xl border-2 border-dashed border-outline-variant text-center space-y-3">
+<div class="w-14 h-14 mx-auto rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">spa</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Len sợi chất lượng</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Tuyển chọn sợi len mềm mại, bền màu và thân thiện với làn da.</p>
+</div>
+<div class="bg-surface-container-low p-7 rounded-xl border-2 border-dashed border-outline-variant text-center space-y-3">
+<div class="w-14 h-14 mx-auto rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">redeem</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Gói quà xinh xắn</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Đóng gói hộp giấy kraft kèm thiệp viết tay, sẵn sàng làm quà tặng.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Customer Reviews -->
+<section class="py-14 bg-surface-container-low border-y-2 border-dashed border-outline-variant">
+<div class="max-w-7xl mx-auto px-4 md:px-8">
+<div class="text-center mb-10">
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Khách hàng nói gì về Ding Dang?</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface p-6 rounded-xl border-2 border-dashed border-outline-variant space-y-4">
+<div class="flex text-primary">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">&#34;Bé thỏ len nhận được siêu mềm và dễ thương. Shop gói quà rất chỉn chu, bạn mình thích mê luôn!&#34;</p>
+<p class="font-label-lg text-label-lg text-on-surface">— Minh Anh, TP.HCM</p>
+</div>
+<div class="bg-surface p-6 rounded-xl border-2 border-dashed border-outline-variant space-y-4">
+<div class="flex text-primary">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">&#34;Len cotton sữa màu pastel ở đây đẹp đúng chuẩn, móc lên rất đều tay và không bị xù.&#34;</p>
+<p class="font-label-lg text-label-lg text-on-surface">— Thảo Vy, Hà Nội</p>
+</div>
+<div class="bg-surface p-6 rounded-xl border-2 border-dashed border-outline-variant space-y-4">
+<div class="flex text-primary">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">&#34;Giao hàng nhanh, mở hộp ra thơm mùi giấy kraft và có cả thiệp cảm ơn viết tay rất ấm lòng.&#34;</p>
+<p class="font-label-lg text-label-lg text-on-surface">— Ngọc Hân, Đà Nẵng</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Newsletter Signup -->
+<section class="py-16 bg-surface" id="lien-he">
+<div class="max-w-4xl mx-auto px-4 md:px-8">
+<div class="bg-surface-container p-8 md:p-12 rounded-xl border-2 border-dashed border-outline text-center space-y-5">
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">Nhận tin mới từ tiệm len</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg mx-auto">
+            Đăng ký để nhận thông báo về các mẫu len mới, hướng dẫn đan móc miễn phí và ưu đãi đặc biệt.
+          </p>
+<form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2" id="newsletter-form">
+<input class="flex-1 bg-surface text-on-surface placeholder:text-on-surface-variant px-4 py-3 rounded-lg border-2 border-dashed border-outline focus:border-primary focus:outline-none font-body-md text-body-md" placeholder="Nhập email của bạn..." required type="email">
+<button class="bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-6 py-3 rounded-lg transition-colors active:scale-95" type="submit">
+              Đăng ký
+            </button>
+</form>
+<p class="hidden text-label-lg font-label-lg text-secondary" id="newsletter-msg">Cảm ơn bạn đã đăng ký nhận tin từ Ding Dang Crochet!</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-surface-container border-t border-dashed border-outline-variant">
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-12">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-8 border-b border-dashed border-outline-variant">
+<div class="flex items-center gap-4">
+<img alt="Ding Dang Crochet Stamp Logo" class="w-14 h-14 rounded-full object-cover border border-dashed border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrAAvjqmdyJn-OFnE2vxAjTgg9KtiMZDTU1CfprViqLGcOhz2KyU1NdcxkscNOFrpLp8aKF3_vAKsmX8keqt70ozgLYUHmhu3rKcVBXeEwPgideo4LZg2q9vZxePUafOJ1E8cX46-UluFd0HpfuHMEuEpaEiWUNK3LCWBE370yxJ36vQ25_EXuYP5YlrTfwtOtEez-7VX3arD0VKHY7yiHwEmZViJa7jB2A8QRID5uViJC4EtA">
+<div>
+<p class="text-title-lg font-headline-sm text-on-surface font-bold">Ding Dang Crochet</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Tiệm len &amp; đồ thủ công ấm áp</p>
+</div>
+</div>
+<nav class="flex flex-wrap gap-6">
+<a class="text-label-lg font-label-lg text-primary font-bold hover:text-primary transition-colors duration-200" href="#">Trang chủ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#cua-hang">Cửa hàng</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#ve-chung-toi">Về chúng tôi</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#lien-he">Liên hệ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Chính sách bảo mật</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" href="#">Điều khoản dịch vụ</a>
+</nav>
+</div>
+<div class="pt-6 text-center md:text-left">
+<p class="text-body-sm font-body-sm text-on-surface-variant">© 2024 Ding Dang Crochet. All rights reserved.</p>
+</div>
+</div>
+</footer>
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Cart badge counter
+    let cartCount = 2;
+    const cartBadge = document.getElementById('cart-badge');
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cartCount++;
+        cartBadge.textContent = cartCount;
+      });
+    });
+
+    // Newsletter form feedback
+    const newsletterForm = document.getElementById('newsletter-form');
+    const newsletterMsg = document.getElementById('newsletter-msg');
+    newsletterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      newsletterMsg.classList.remove('hidden');
+      newsletterForm.reset();
+    });
+  </script>
+</body></html>

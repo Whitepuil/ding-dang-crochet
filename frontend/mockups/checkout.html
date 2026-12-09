@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Giỏ hàng &amp; Thanh toán — Ding Dang Crochet</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#613e37",
+            "tertiary-fixed-dim": "#edbbb1",
+            "outline": "#88736a",
+            "primary-fixed": "#ffdbcd",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#141f01",
+            "tertiary": "#79534b",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-tint": "#974722",
+            "secondary-fixed": "#d9e9b6",
+            "on-error-container": "#93000a",
+            "secondary": "#56633b",
+            "on-primary-container": "#fffbff",
+            "surface-container-highest": "#ffdcc5",
+            "secondary-fixed-dim": "#bdcd9c",
+            "on-secondary-container": "#5b6941",
+            "primary-fixed-dim": "#ffb597",
+            "inverse-on-surface": "#ffede3",
+            "surface-bright": "#fff8f5",
+            "on-tertiary-fixed": "#2f140e",
+            "surface-variant": "#ffdcc5",
+            "primary-container": "#b35d36",
+            "tertiary-container": "#946b62",
+            "surface-dim": "#ffd1b2",
+            "tertiary-fixed": "#ffdad3",
+            "on-background": "#2e1502",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#79310c",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#3e4b26",
+            "on-primary-fixed": "#360f00",
+            "surface-container": "#ffeadd",
+            "on-surface-variant": "#55433c",
+            "surface-container-low": "#fff1e9",
+            "on-tertiary-container": "#fffbff",
+            "background": "#fff8f5",
+            "surface-container-high": "#ffe3d1",
+            "secondary-container": "#d9e9b6",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#dbc1b8",
+            "on-surface": "#2e1502",
+            "surface": "#fff8f5",
+            "inverse-surface": "#472913",
+            "primary": "#944520",
+            "inverse-primary": "#ffb597"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Fraunces"],
+            "display-lg-mobile": ["Fraunces"],
+            "display-lg": ["Fraunces"],
+            "label-lg": ["Nunito"],
+            "body-sm": ["Nunito"],
+            "headline-sm": ["Fraunces"],
+            "title-md": ["Nunito"],
+            "title-lg": ["Nunito"],
+            "headline-lg": ["Fraunces"],
+            "headline-lg-mobile": ["Fraunces"],
+            "body-lg": ["Nunito"],
+            "body-md": ["Nunito"],
+            "label-sm": ["Nunito"]
+          },
+          "fontSize": {
+            "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "display-lg-mobile": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "30px", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "700" }],
+            "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-[1024px] flex flex-col antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 w-full bg-surface/90 dark:bg-inverse-surface/90 backdrop-blur-md border-b border-dashed border-outline-variant dark:border-outline">
+<div class="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center py-4">
+<a class="flex items-center gap-3 group active:scale-95 transition-all duration-200" href="#">
+<img alt="Ding Dang Crochet" class="w-10 h-10 rounded-full object-cover border border-dashed border-outline" src="https://lh3.googleusercontent.com/aida/ALJJyrAAvjqmdyJn-OFnE2vxAjTgg9KtiMZDTU1CfprViqLGcOhz2KyU1NdcxkscNOFrpLp8aKF3_vAKsmX8keqt70ozgLYUHmhu3rKcVBXeEwPgideo4LZg2q9vZxePUafOJ1E8cX46-UluFd0HpfuHMEuEpaEiWUNK3LCWBE370yxJ36vQ25_EXuYP5YlrTfwtOtEez-7VX3arD0VKHY7yiHwEmZViJa7jB2A8QRID5uViJC4EtA">
+<span class="text-title-lg font-headline-sm text-on-surface dark:text-inverse-on-surface tracking-tight">Ding Dang Crochet</span>
+</a>
+<nav aria-label="Main navigation" class="hidden md:flex items-center gap-8">
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Trang chủ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Cửa hàng</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Về chúng tôi</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Liên hệ</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-label-lg font-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200 px-2.5 py-1 rounded-lg border border-dashed border-outline-variant bg-surface-container-low" id="lang-toggle" type="button">
+<span class="opacity-60" id="lang-en">EN</span>
+<span class="mx-1 text-outline-variant">|</span>
+<span class="font-bold text-primary" id="lang-vi">VI</span>
+</button>
+<a aria-label="Giỏ hàng" class="relative p-2 rounded-full bg-primary-fixed text-primary hover:bg-primary hover:text-on-primary transition-colors duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px] block">shopping_bag</span>
+<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary text-on-primary text-label-sm font-label-sm flex items-center justify-center" id="header-cart-count">3</span>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12">
+<!-- Page Header -->
+<div class="mb-8 pb-6 border-b border-dashed border-outline-variant flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm mb-3">
+<span class="material-symbols-outlined text-[16px]">eco</span>
+<span data-i18n="badge">Đan móc thủ công 100%</span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface" data-i18n="pageTitle">Giỏ hàng &amp; Thanh toán</h1>
+</div>
+<a class="inline-flex items-center gap-2 text-label-lg font-label-lg text-primary hover:text-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span data-i18n="continueShopping">Tiếp tục mua sắm</span>
+</a>
+</div>
+<!-- Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Cart Items List -->
+<section aria-labelledby="cart-heading" class="lg:col-span-7 space-y-6">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" data-i18n="cartHeading" id="cart-heading">Sản phẩm trong giỏ</h2>
+<span class="text-body-sm font-body-sm text-on-surface-variant" id="cart-items-label">3 sản phẩm</span>
+</div>
+<div class="space-y-4" id="cart-list">
+<!-- Cart Item 1 -->
+<article class="cart-item bg-surface-container-low border-[1.5px] border-dashed border-outline rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center transition-all duration-200" data-price="320000" data-qty="1">
+<img class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A handmade cream-colored crochet tote bag decorated with cheerful daisy flower motifs, resting on a warm natural kraft paper surface with soft morning sunlight, cozy artisan yarn studio aesthetic, warm terracotta and cream color palette." src="https://lh3.googleusercontent.com/aida/ALJJyrDTs27zomAg9ssZjFgrW-RQmvw5X1wnK83sO8X0fP-UUfYVp5ghiLsqp0DFmtmVseogMekw8SJH2EC3LpeUaOTUaIsvvjcCPFbklXW2HxiUTd-Bn6pvGGHSROp230fo4sppoKMMnBD9sJZ0-ER_0Bu9aaa682DAdR0r_gXeLK8e0jbk3T8GKgBEhe2bhYB2Kxm3iqU-NMv1vnsJhMgBgoa4yZgUM_gYoZu_nEXj7SPJmWIMLg">
+<div class="flex-1 min-w-0 w-full">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Túi Tote Len Hoa Cúc</h3>
+<div class="mt-1 inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-body-sm font-body-sm border border-outline-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed border border-outline"></span>
+<span>Kem sữa (Cream)</span>
+</div>
+</div>
+<button aria-label="Xóa sản phẩm" class="remove-item p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+<div class="mt-4 flex items-center justify-between gap-4">
+<div class="inline-flex items-center rounded-lg border-[1.5px] border-dashed border-outline bg-surface px-1 py-1">
+<button aria-label="Giảm số lượng" class="qty-dec w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="qty-val w-8 text-center font-label-lg text-label-lg text-on-surface">1</span>
+<button aria-label="Tăng số lượng" class="qty-inc w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<p class="item-subtotal font-title-md text-title-md text-primary">320.000₫</p>
+</div>
+</div>
+</article>
+<!-- Cart Item 2 -->
+<article class="cart-item bg-surface-container-low border-[1.5px] border-dashed border-outline rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center transition-all duration-200" data-price="150000" data-qty="1">
+<img class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A cute handmade amigurumi crochet bunny keychain in warm terracotta yarn with tiny stitched eyes and a miniature sage green leaf, photographed on textured kraft paper in soft natural studio lighting, cozy craft shop aesthetic." src="https://lh3.googleusercontent.com/aida/ALJJyrC9DyStnfXdN9g7FXjB2lI-ILS-cgJ7ONNWHPMVcZ9-tt8eHaMt6mqmrn1G0w4BckemQcPmRMnHOPih9Pu9OPlAk4obgFRR1uWqzvqTf0pGARhAvkY_-qKROs6s-LXRM3x_0nFhp4HZjOmCQ2zvxogE6yavJabIwXgGy4eevWMD7tXGnrcmSYVSsuygcml9-iYTYQlgY3nUAJ-gorbXnepXqayJa8HGTpy8aEQ9NrEvABNt">
+<div class="flex-1 min-w-0 w-full">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Móc Khóa Thỏ Bông Amigurumi</h3>
+<div class="mt-1 inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-body-sm font-body-sm border border-outline-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-primary border border-outline"></span>
+<span>Đất nung (Terracotta)</span>
+</div>
+</div>
+<button aria-label="Xóa sản phẩm" class="remove-item p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+<div class="mt-4 flex items-center justify-between gap-4">
+<div class="inline-flex items-center rounded-lg border-[1.5px] border-dashed border-outline bg-surface px-1 py-1">
+<button aria-label="Giảm số lượng" class="qty-dec w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="qty-val w-8 text-center font-label-lg text-label-lg text-on-surface">1</span>
+<button aria-label="Tăng số lượng" class="qty-inc w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<p class="item-subtotal font-title-md text-title-md text-primary">150.000₫</p>
+</div>
+</div>
+</article>
+<!-- Cart Item 3 -->
+<article class="cart-item bg-surface-container-low border-[1.5px] border-dashed border-outline rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center transition-all duration-200" data-price="450000" data-qty="1">
+<img class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover border border-outline-variant shrink-0" data-alt="A soft, chunky hand-knitted sage green wool scarf folded neatly on a warm cream linen cloth beside a wooden crochet hook and dried botanicals, warm natural daylight, artisanal handmade craft shop photography." src="https://lh3.googleusercontent.com/aida/ALJJyrDb67iuAXKhijvfLnwg3GS9bEHYKt_Y7ZvWSQqRPs9AmtguW2o-rBHq5L1kw7zRHYIWISnBdiL3PjA8AdD_jSUquT6UyeVAm93SFLtIOtOiuP6xVGMNE6QQSIO17aOClTaureos2618QTMnK96jbrqhfILMEuUMN8G4j2WupY9GfdakbRb9FwG0CHT6hUx7MK9svOu_54H3HD-oQYIi2bdKzSO2BrXP3Qdc9S_m8GC0RWEV2A">
+<div class="flex-1 min-w-0 w-full">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Khăn Choàng Len Sợi Tự Nhiên</h3>
+<div class="mt-1 inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-body-sm font-body-sm border border-outline-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary border border-outline"></span>
+<span>Xanh rêu (Sage)</span>
+</div>
+</div>
+<button aria-label="Xóa sản phẩm" class="remove-item p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+<div class="mt-4 flex items-center justify-between gap-4">
+<div class="inline-flex items-center rounded-lg border-[1.5px] border-dashed border-outline bg-surface px-1 py-1">
+<button aria-label="Giảm số lượng" class="qty-dec w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="qty-val w-8 text-center font-label-lg text-label-lg text-on-surface">1</span>
+<button aria-label="Tăng số lượng" class="qty-inc w-7 h-7 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+<p class="item-subtotal font-title-md text-title-md text-primary">450.000₫</p>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty Cart State (Hidden by default) -->
+<div class="hidden bg-surface-container-low border-[1.5px] border-dashed border-outline rounded-xl p-8 text-center" id="empty-cart">
+<span class="material-symbols-outlined text-[40px] text-outline mb-2">shopping_bag</span>
+<p class="font-title-md text-title-md text-on-surface mb-1">Giỏ hàng đang trống</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-4">Hãy khám phá thêm các sản phẩm len móc thủ công xinh xắn nhé!</p>
+<a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors" href="#">Khám phá cửa hàng</a>
+</div>
+</section>
+<!-- Right Column: Order Summary & Checkout Form -->
+<aside class="lg:col-span-5 space-y-6">
+<!-- Order Summary Card -->
+<div class="bg-surface-container border-[1.5px] border-dashed border-outline rounded-xl p-6">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-4" data-i18n="summaryTitle">Tóm tắt đơn hàng</h2>
+<div class="space-y-3 text-body-md font-body-md">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span data-i18n="subtotalLabel">Tạm tính</span>
+<span class="font-title-md text-on-surface" id="summary-subtotal">920.000₫</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span data-i18n="shippingLabel">Phí vận chuyển</span>
+<span class="font-title-md text-on-surface" id="summary-shipping">30.000₫</span>
+</div>
+<div class="pt-3 border-t border-dashed border-outline flex justify-between items-center">
+<span class="font-title-lg text-title-lg text-on-surface" data-i18n="totalLabel">Tổng cộng</span>
+<span class="font-headline-sm text-headline-sm text-primary" id="summary-total">950.000₫</span>
+</div>
+</div>
+</div>
+<!-- Checkout Form Card -->
+<form class="bg-surface-container-low border-[1.5px] border-dashed border-outline rounded-xl p-6 space-y-5" id="checkout-form">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" data-i18n="checkoutTitle">Thông tin giao hàng</h2>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" data-i18n="nameLabel" for="full-name">Họ và tên</label>
+<input class="w-full rounded-lg bg-surface border-[1.5px] border-outline text-on-surface placeholder:text-outline/70 px-3.5 py-2.5 focus:border-primary focus:ring-primary" id="full-name" placeholder="Nguyễn Thị Minh Anh" required type="text">
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" data-i18n="phoneLabel" for="phone">Số điện thoại</label>
+<input class="w-full rounded-lg bg-surface border-[1.5px] border-outline text-on-surface placeholder:text-outline/70 px-3.5 py-2.5 focus:border-primary focus:ring-primary" id="phone" placeholder="0901 234 567" required type="tel">
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" data-i18n="addressLabel" for="address">Địa chỉ</label>
+<input class="w-full rounded-lg bg-surface border-[1.5px] border-outline text-on-surface placeholder:text-outline/70 px-3.5 py-2.5 focus:border-primary focus:ring-primary" id="address" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành" required type="text">
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-1.5" data-i18n="noteLabel" for="note">Ghi chú</label>
+<textarea class="w-full rounded-lg bg-surface border-[1.5px] border-outline text-on-surface placeholder:text-outline/70 px-3.5 py-2.5 focus:border-primary focus:ring-primary" id="note" placeholder="Ghi chú thêm về màu len, gói quà hoặc thời gian giao hàng..." rows="2"></textarea>
+</div>
+<div>
+<span class="block font-label-lg text-label-lg text-on-surface mb-2" data-i18n="paymentLabel">Phương thức thanh toán</span>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface border-[1.5px] border-dashed border-outline cursor-pointer hover:border-primary transition-colors">
+<input checked class="text-primary focus:ring-primary border-outline" name="payment" type="radio" value="COD">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Thanh toán khi nhận hàng (COD)</span>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface border-[1.5px] border-dashed border-outline cursor-pointer hover:border-primary transition-colors">
+<input class="text-primary focus:ring-primary border-outline" name="payment" type="radio" value="Chuyển khoản">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Chuyển khoản ngân hàng</span>
+</label>
+</div>
+</div>
+<button class="w-full py-3.5 px-6 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span data-i18n="orderBtn">Đặt hàng ngay</span>
+</button>
+</form>
+</aside>
+</div>
+</main>
+<!-- Order Confirmation Toast -->
+<div class="hidden fixed bottom-6 right-6 z-50 max-w-sm bg-secondary-container border-[1.5px] border-dashed border-secondary text-on-secondary-fixed rounded-xl p-4 flex items-start gap-3" id="order-toast">
+<span class="material-symbols-outlined text-secondary">task_alt</span>
+<div>
+<p class="font-title-md text-title-md">Đặt hàng thành công!</p>
+<p class="text-body-sm font-body-sm text-on-secondary-fixed-variant">Cảm ơn bạn đã ủng hộ Ding Dang Crochet. Chúng mình sẽ liên hệ xác nhận đơn sớm nhất.</p>
+</div>
+</div>
+<!-- Footer -->
+<footer class="w-full bg-surface-container dark:bg-inverse-surface border-t border-dashed border-outline-variant dark:border-outline mt-12">
+<div class="max-w-7xl mx-auto px-4 md:px-8 py-12">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 pb-8 border-b border-dashed border-outline-variant">
+<div class="flex items-center gap-3">
+<img alt="Ding Dang Crochet" class="w-12 h-12 rounded-full object-cover border border-dashed border-outline" src="https://lh3.googleusercontent.com/aida/ALJJyrAAvjqmdyJn-OFnE2vxAjTgg9KtiMZDTU1CfprViqLGcOhz2KyU1NdcxkscNOFrpLp8aKF3_vAKsmX8keqt70ozgLYUHmhu3rKcVBXeEwPgideo4LZg2q9vZxePUafOJ1E8cX46-UluFd0HpfuHMEuEpaEiWUNK3LCWBE370yxJ36vQ25_EXuYP5YlrTfwtOtEez-7VX3arD0VKHY7yiHwEmZViJa7jB2A8QRID5uViJC4EtA">
+<div>
+<p class="text-title-lg font-headline-sm text-on-surface dark:text-inverse-on-surface">Ding Dang Crochet</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Tiệm len nhỏ ấm áp, đan móc bằng cả tấm lòng.</p>
+</div>
+</div>
+<nav aria-label="Footer navigation" class="flex flex-wrap gap-x-6 gap-y-2">
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Trang chủ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Cửa hàng</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Về chúng tôi</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Liên hệ</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Chính sách bảo mật</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Điều khoản dịch vụ</a>
+</nav>
+</div>
+<div class="pt-6 text-center md:text-left text-body-sm font-body-sm text-on-surface-variant">
+        © 2024 Ding Dang Crochet. All rights reserved.
+      </div>
+</div>
+</footer>
+<script>
+    (function () {
+      const shippingFee = 30000;
+      const formatVND = (num) => num.toLocaleString('vi-VN') + '₫';
+
+      function recalculateCart() {
+        const items = document.querySelectorAll('.cart-item');
+        let subtotal = 0;
+        let totalQty = 0;
+
+        items.forEach((item) => {
+          const price = parseInt(item.dataset.price, 10);
+          const qty = parseInt(item.dataset.qty, 10);
+          const itemTotal = price * qty;
+          subtotal += itemTotal;
+          totalQty += qty;
+          item.querySelector('.item-subtotal').textContent = formatVND(itemTotal);
+          item.querySelector('.qty-val').textContent = qty;
+        });
+
+        const headerCount = document.getElementById('header-cart-count');
+        const itemsLabel = document.getElementById('cart-items-label');
+        const emptyState = document.getElementById('empty-cart');
+
+        headerCount.textContent = totalQty;
+        itemsLabel.textContent = totalQty + ' sản phẩm';
+
+        if (items.length === 0) {
+          emptyState.classList.remove('hidden');
+          document.getElementById('summary-subtotal').textContent = formatVND(0);
+          document.getElementById('summary-shipping').textContent = formatVND(0);
+          document.getElementById('summary-total').textContent = formatVND(0);
+        } else {
+          emptyState.classList.add('hidden');
+          document.getElementById('summary-subtotal').textContent = formatVND(subtotal);
+          document.getElementById('summary-shipping').textContent = formatVND(shippingFee);
+          document.getElementById('summary-total').textContent = formatVND(subtotal + shippingFee);
+        }
+      }
+
+      document.getElementById('cart-list').addEventListener('click', (e) => {
+        const item = e.target.closest('.cart-item');
+        if (!item) return;
+
+        if (e.target.closest('.qty-inc')) {
+          item.dataset.qty = parseInt(item.dataset.qty, 10) + 1;
+          recalculateCart();
+        } else if (e.target.closest('.qty-dec')) {
+          const current = parseInt(item.dataset.qty, 10);
+          if (current > 1) {
+            item.dataset.qty = current - 1;
+            recalculateCart();
+          }
+        } else if (e.target.closest('.remove-item')) {
+          item.remove();
+          recalculateCart();
+        }
+      });
+
+      document.getElementById('checkout-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const toast = document.getElementById('order-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 4500);
+      });
+
+      const dict = {
+        vi: {
+          badge: 'Đan móc thủ công 100%',
+          pageTitle: 'Giỏ hàng & Thanh toán',
+          continueShopping: 'Tiếp tục mua sắm',
+          cartHeading: 'Sản phẩm trong giỏ',
+          summaryTitle: 'Tóm tắt đơn hàng',
+          subtotalLabel: 'Tạm tính',
+          shippingLabel: 'Phí vận chuyển',
+          totalLabel: 'Tổng cộng',
+          checkoutTitle: 'Thông tin giao hàng',
+          nameLabel: 'Họ và tên',
+          phoneLabel: 'Số điện thoại',
+          addressLabel: 'Địa chỉ',
+          noteLabel: 'Ghi chú',
+          paymentLabel: 'Phương thức thanh toán',
+          orderBtn: 'Đặt hàng ngay'
+        },
+        en: {
+          badge: '100% Handmade Crochet',
+          pageTitle: 'Cart & Checkout',
+          continueShopping: 'Continue shopping',
+          cartHeading: 'Your Cart Items',
+          summaryTitle: 'Order Summary',
+          subtotalLabel: 'Subtotal',
+          shippingLabel: 'Shipping fee',
+          totalLabel: 'Total',
+          checkoutTitle: 'Shipping Information',
+          nameLabel: 'Full name',
+          phoneLabel: 'Phone number',
+          addressLabel: 'Address',
+          noteLabel: 'Order note',
+          paymentLabel: 'Payment method',
+          orderBtn: 'Place Order Now'
+        }
+      };
+
+      let currentLang = 'vi';
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        currentLang = currentLang === 'vi' ? 'en' : 'vi';
+        document.getElementById('lang-vi').className = currentLang === 'vi' ? 'font-bold text-primary' : 'opacity-60';
+        document.getElementById('lang-en').className = currentLang === 'en' ? 'font-bold text-primary' : 'opacity-60';
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[currentLang][key]) {
+            el.textContent = dict[currentLang][key];
+          }
+        });
+      });
+
+      recalculateCart();
+    })();
+  </script>
+</body></html>
