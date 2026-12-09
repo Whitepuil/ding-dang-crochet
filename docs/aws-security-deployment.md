@@ -81,3 +81,20 @@ curl -i -H "X-Origin-Secret: <YOUR_ORIGIN_SECRET>" http://<EC2_PUBLIC_IP>/api/pr
 - Bật tự động cập nhật bản vá bảo mật: `sudo apt-get install -y unattended-upgrades`.
 - Tạo cronjob định kỳ chạy `pg_dump` nén file lưu trực tiếp vào thư mục backup riêng trên EBS volume của EC2 (nhớ bật EBS Snapshot nếu muốn phòng sự cố phần cứng).
 - Dùng `docker stats` và `docker compose -f docker-compose.prod.yml logs -f` để giám sát tài nguyên và log truy cập bất thường.
+
+---
+
+## 5. Bật CI/CD tự động deploy lên EC2 qua GitHub Actions (Không cần mở SSH port 22)
+
+Repo đã cấu hình sẵn 2 workflow trong `.github/workflows/`:
+1. **`ci-security.yml` (CI):** Chạy mỗi khi push lên `main` — kiểm tra Go (`go vet`, `govulncheck`), React (`tsc`, `npm audit`), build Docker và quét lỗ hổng bằng **Trivy**.
+2. **`cd-deploy-ec2.yml` (CD):** Tự động chạy sau khi CI xanh — gọi **AWS SSM Send-Command** để EC2 tự kéo code mới, rebuild `docker-compose.prod.yml` và dọn image cũ.
+
+Để kích hoạt CD sau khi bạn tạo xong EC2:
+1. Tạo 1 IAM User riêng cho CI/CD với quyền tối thiểu (`ssm:SendCommand` cho đúng `EC2_INSTANCE_ID` và `ssm:GetCommandInvocation`).
+2. Vào GitHub Repo → **Settings → Secrets and variables → Actions → New repository secret**, thêm 4 biến:
+   - `AWS_ACCESS_KEY_ID`
+   - `AWS_SECRET_ACCESS_KEY`
+   - `AWS_REGION` (VD: `ap-southeast-1`)
+   - `EC2_INSTANCE_ID` (VD: `i-0123456789abcdef0`)
+3. *(Tùy chọn)* Nếu bạn clone repo vào thư mục khác `/home/ubuntu/ding-dang-crochet` trên EC2, thêm biến `EC2_APP_DIR` trong mục **Variables**.
