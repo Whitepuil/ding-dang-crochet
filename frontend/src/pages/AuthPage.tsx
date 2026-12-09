@@ -333,12 +333,14 @@ export default function AuthPage({ onAuthSuccess, onNavigate }: AuthPageProps) {
           }
         },
       });
+      const containerWidth = googleBtnRef.current.clientWidth || 380;
+      const btnWidth = Math.min(Math.max(containerWidth, 260), 400);
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: 'outline',
         size: 'large',
         shape: 'pill',
         text: mode === 'register' ? 'signup_with' : 'signin_with',
-        width: 360,
+        width: btnWidth,
         locale: 'vi',
       });
       return true;
@@ -481,7 +483,10 @@ export default function AuthPage({ onAuthSuccess, onNavigate }: AuthPageProps) {
 
   const renderGoogleButton = (label: string) =>
     GOOGLE_CLIENT_ID ? (
-      <div ref={googleBtnRef} className="flex justify-center min-h-[44px]" />
+      <div
+        ref={googleBtnRef}
+        className="w-full flex justify-center items-center min-h-[44px] [&>div]:!mx-auto"
+      />
     ) : (
       <button
         type="button"
