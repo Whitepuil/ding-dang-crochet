@@ -1,9 +1,14 @@
 package handlers
 
 import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -21,8 +26,9 @@ import (
 var usernameRegex = regexp.MustCompile(`^[a-zA-Z0-9._-]{3,40}$`)
 
 type AuthHandler struct {
-	DB        *pgxpool.Pool
-	JWTSecret string
+	DB             *pgxpool.Pool
+	JWTSecret      string
+	GoogleClientID string
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
@@ -133,6 +139,123 @@ func (h *AuthHandler) ForgotPassword(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Nếu tài khoản hoặc email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu sẽ được gửi tới hộp thư của bạn.",
 	})
+}
+
+type googleTokenInfo struct {
+	Aud           string `json:"aud"`
+	Iss           string `json:"iss"`
+	Email         string `json:"email"`
+	EmailVerified string `json:"email_verified"`
+	Name          string `json:"name"`
+}
+
+// GoogleAuth verifies a Google Identity Services ID token and logs in or auto-registers the user.
+func (h *AuthHandler) GoogleAuth(c *gin.Context) {
+	if strings.TrimSpace(h.GoogleClientID) == "" {
+		c.JSON(http.StatusServiceUnavailable, gin.H{
+			"error": "Đăng nhập Google chưa được cấu hình GOOGLE_CLIENT_ID trên máy chủ",
+		})
+		return
+	}
+
+	var req models.GoogleAuthRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Thiếu Google ID token"})
+		return
+	}
+
+	verifyURL := "https://oauth2.googleapis.com/tokeninfo?id_token=" + url.QueryEscape(req.IDToken)
+	client := &http.Client{Timeout: 6 * time.Second}
+	resp, err := client.Get(verifyURL)
+	if err != nil {
+		c.JSON(http.StatusBadGateway, gin.H{"error": "Không thể kết nối Google để xác thực tài khoản"})
+		return
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Google token không hợp lệ hoặc đã hết hạn"})
+		return
+	}
+
+	var info googleTokenInfo
+	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Dữ liệu xác thực Google không hợp lệ"})
+		return
+	}
+
+	// Enforce strict audience, issuer, and verified email checks
+	if info.Aud != h.GoogleClientID {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Google token không thuộc ứng dụng này"})
+		return
+	}
+	if info.Iss != "https://accounts.google.com" && info.Iss != "accounts.google.com" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Nguồn phát hành Google token không hợp lệ"})
+		return
+	}
+	if info.EmailVerified != "true" || strings.TrimSpace(info.Email) == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Tài khoản Google chưa xác minh email"})
+		return
+	}
+
+	email := strings.ToLower(strings.TrimSpace(info.Email))
+	fullName := strings.TrimSpace(info.Name)
+	if fullName == "" {
+		fullName = strings.Split(email, "@")[0]
+	}
+
+	ctx := c.Request.Context()
+	var user models.User
+	err = h.DB.QueryRow(ctx,
+		`SELECT id, COALESCE(username, ''), email, full_name, phone, role, created_at
+		 FROM users WHERE LOWER(email) = $1`,
+		email,
+	).Scan(&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone, &user.Role, &user.CreatedAt)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		// Auto-register new customer account from verified Google identity
+		base := regexp.MustCompile(`[^a-z0-9._-]`).ReplaceAllString(strings.Split(email, "@")[0], "")
+		if len(base) < 3 {
+			base = "user"
+		}
+		if len(base) > 28 {
+			base = base[:28]
+		}
+		randBuf := make([]byte, 3)
+		_, _ = rand.Read(randBuf)
+		username := fmt.Sprintf("%s_%s", base, hex.EncodeToString(randBuf))
+
+		// Generate random unguessable password hash so password login cannot be abused
+		pwBuf := make([]byte, 24)
+		_, _ = rand.Read(pwBuf)
+		hash, hashErr := bcrypt.GenerateFromPassword([]byte(hex.EncodeToString(pwBuf)), 12)
+		if hashErr != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to initialize account"})
+			return
+		}
+
+		err = h.DB.QueryRow(ctx,
+			`INSERT INTO users (username, email, full_name, phone, password_hash, role)
+			 VALUES ($1, $2, $3, '', $4, 'customer')
+			 RETURNING id, COALESCE(username, ''), email, full_name, phone, role, created_at`,
+			username, email, fullName, string(hash),
+		).Scan(&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone, &user.Role, &user.CreatedAt)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể tạo tài khoản từ Google"})
+			return
+		}
+	} else if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Lỗi truy vấn tài khoản"})
+		return
+	}
+
+	token, err := h.issueToken(user)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"token": token, "user": user})
 }
 
 func (h *AuthHandler) Me(c *gin.Context) {

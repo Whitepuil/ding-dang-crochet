@@ -54,6 +54,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  googleAuth: (idToken: string) =>
+    request<{ token: string; user: User }>('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ id_token: idToken }),
+    }),
   forgotPassword: (identifier: string) =>
     request<{ message: string }>('/api/auth/forgot-password', {
       method: 'POST',

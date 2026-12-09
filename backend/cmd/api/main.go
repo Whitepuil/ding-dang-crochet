@@ -41,7 +41,11 @@ func main() {
 	router.Use(middleware.VerifyOriginSecret(cfg.OriginSecret))
 	_ = router.SetTrustedProxies(nil)
 
-	authHandler := &handlers.AuthHandler{DB: dbPool, JWTSecret: cfg.JWTSecret}
+	authHandler := &handlers.AuthHandler{
+		DB:             dbPool,
+		JWTSecret:      cfg.JWTSecret,
+		GoogleClientID: cfg.GoogleClientID,
+	}
 	productHandler := &handlers.ProductHandler{DB: dbPool}
 	orderHandler := &handlers.OrderHandler{DB: dbPool}
 	blogHandler := &handlers.BlogHandler{DB: dbPool}
@@ -66,6 +70,7 @@ func main() {
 		// Auth routes
 		api.POST("/auth/register", authHandler.Register)
 		api.POST("/auth/login", authHandler.Login)
+		api.POST("/auth/google", authHandler.GoogleAuth)
 		api.POST("/auth/forgot-password", authHandler.ForgotPassword)
 		api.GET("/auth/me", middleware.RequireAuth(cfg.JWTSecret), authHandler.Me)
 

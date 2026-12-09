@@ -6,24 +6,26 @@ import (
 )
 
 type Config struct {
-	Port          string
-	AppEnv        string
-	DatabaseURL   string
-	JWTSecret     string
-	OriginSecret  string
-	AdminEmail    string
-	AdminPassword string
+	Port           string
+	AppEnv         string
+	DatabaseURL    string
+	JWTSecret      string
+	OriginSecret   string
+	GoogleClientID string
+	AdminEmail     string
+	AdminPassword  string
 }
 
 func Load() *Config {
 	cfg := &Config{
-		Port:          getEnv("PORT", "8080"),
-		AppEnv:        getEnv("APP_ENV", "development"),
-		DatabaseURL:   os.Getenv("DATABASE_URL"),
-		JWTSecret:     os.Getenv("JWT_SECRET"),
-		OriginSecret:  os.Getenv("ORIGIN_SECRET"),
-		AdminEmail:    getEnv("ADMIN_EMAIL", "admin@dingdangcrochet.local"),
-		AdminPassword: getEnv("ADMIN_PASSWORD", "admin123"),
+		Port:           getEnv("PORT", "8080"),
+		AppEnv:         getEnv("APP_ENV", "development"),
+		DatabaseURL:    os.Getenv("DATABASE_URL"),
+		JWTSecret:      os.Getenv("JWT_SECRET"),
+		OriginSecret:   os.Getenv("ORIGIN_SECRET"),
+		GoogleClientID: os.Getenv("GOOGLE_CLIENT_ID"),
+		AdminEmail:     getEnv("ADMIN_EMAIL", "admin@dingdangcrochet.local"),
+		AdminPassword:  getEnv("ADMIN_PASSWORD", "admin123"),
 	}
 
 	if cfg.DatabaseURL == "" {

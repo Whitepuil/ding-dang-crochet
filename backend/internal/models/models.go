@@ -65,6 +65,10 @@ type ForgotPasswordRequest struct {
 	Identifier string `json:"identifier" binding:"required,min=3,max=120"`
 }
 
+type GoogleAuthRequest struct {
+	IDToken string `json:"id_token" binding:"required"`
+}
+
 type ProductInput struct {
 	Name        string   `json:"name" binding:"required,min=2,max=150"`
 	Category    string   `json:"category" binding:"required,min=2,max=60"`

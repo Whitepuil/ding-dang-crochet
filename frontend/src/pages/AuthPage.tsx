@@ -1,7 +1,35 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { api, setToken } from '../api';
 import AuthBackground from '../components/AuthBackground';
 import type { User } from '../types';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (cfg: {
+            client_id: string;
+            callback: (res: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            el: HTMLElement,
+            options: {
+              theme?: 'outline' | 'filled_blue' | 'filled_black';
+              size?: 'large' | 'medium' | 'small';
+              shape?: 'pill' | 'rectangular';
+              text?: 'signin_with' | 'signup_with' | 'continue_with';
+              width?: number;
+              locale?: string;
+            }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
 interface AuthPageProps {
   onAuthSuccess: (user: User) => void;
@@ -222,10 +250,72 @@ export default function AuthPage({ onAuthSuccess, onNavigate }: AuthPageProps) {
     }
   };
 
-  const handleGoogleLogin = () => {
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  const handleGoogleCredential = async (idToken: string) => {
+    setServerError(null);
+    setInfoMessage(null);
+    setLoading(true);
+    try {
+      const res = await api.googleAuth(idToken);
+      setToken(res.token);
+      onAuthSuccess(res.user);
+      onNavigate(res.user.role === 'admin' ? '/admin' : '/');
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'Xác thực Google thất bại');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Render official Google Identity Services button whenever client ID is configured
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || mode === 'forgot') return;
+    let cancelled = false;
+
+    const tryRender = () => {
+      if (cancelled || !googleBtnRef.current || !window.google?.accounts?.id) return false;
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => {
+          if (response.credential) {
+            handleGoogleCredential(response.credential);
+          } else {
+            setServerError('Không nhận được mã xác thực từ Google.');
+          }
+        },
+      });
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: mode === 'register' ? 'signup_with' : 'signin_with',
+        width: 360,
+        locale: 'vi',
+      });
+      return true;
+    };
+
+    if (!tryRender()) {
+      const timer = window.setInterval(() => {
+        if (tryRender()) window.clearInterval(timer);
+      }, 250);
+      return () => {
+        cancelled = true;
+        window.clearInterval(timer);
+      };
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
+
+  const handleGoogleFallbackClick = () => {
     setServerError(null);
     setInfoMessage(
-      'Tính năng Đăng nhập bằng Google (OAuth 2.0) đã sẵn sàng giao diện — sẽ kích hoạt khi bạn gắn Google Client ID trên môi trường production.'
+      'Chưa cấu hình VITE_GOOGLE_CLIENT_ID — hãy thêm Google Client ID vào Netlify & EC2 .env để bật Đăng nhập / Đăng ký bằng Google.'
     );
   };
 
@@ -374,31 +464,35 @@ export default function AuthPage({ onAuthSuccess, onNavigate }: AuthPageProps) {
               <div className="flex-grow border-t border-dashed border-outline-variant" />
             </div>
 
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              className="w-full py-2.5 px-4 rounded-full bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2.5 text-sm font-bold text-on-surface"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
-                />
-              </svg>
-              <span>Đăng nhập bằng Google</span>
-            </button>
+            {GOOGLE_CLIENT_ID ? (
+              <div ref={googleBtnRef} className="flex justify-center min-h-[44px]" />
+            ) : (
+              <button
+                type="button"
+                onClick={handleGoogleFallbackClick}
+                className="w-full py-2.5 px-4 rounded-full bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2.5 text-sm font-bold text-on-surface"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+                  />
+                </svg>
+                <span>Đăng nhập bằng Google</span>
+              </button>
+            )}
           </form>
         )}
 
@@ -572,6 +666,42 @@ export default function AuthPage({ onAuthSuccess, onNavigate }: AuthPageProps) {
             >
               {loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
             </button>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-dashed border-outline-variant" />
+              <span className="px-3 text-xs font-semibold text-outline">hoặc</span>
+              <div className="flex-grow border-t border-dashed border-outline-variant" />
+            </div>
+
+            {GOOGLE_CLIENT_ID ? (
+              <div ref={googleBtnRef} className="flex justify-center min-h-[44px]" />
+            ) : (
+              <button
+                type="button"
+                onClick={handleGoogleFallbackClick}
+                className="w-full py-2.5 px-4 rounded-full bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2.5 text-sm font-bold text-on-surface"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+                  />
+                </svg>
+                <span>Đăng ký nhanh bằng Google</span>
+              </button>
+            )}
           </form>
         )}
 
