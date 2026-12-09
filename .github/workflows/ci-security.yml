@@ -70,33 +70,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Scan IaC / Dockerfiles & Compose with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'config'
-          scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
-          exit-code: '0'
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/workspace" aquasec/trivy:latest \
+            config --severity CRITICAL,HIGH --exit-code 0 /workspace
 
       - name: Build Backend Docker image (distroless)
         run: docker build -t ding-dang-crochet-backend:ci ./backend
 
       - name: Scan Backend image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'ding-dang-crochet-backend:ci'
-          format: 'table'
-          severity: 'CRITICAL,HIGH'
-          ignore-unfixed: true
-          exit-code: '1'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 ding-dang-crochet-backend:ci
 
       - name: Build Frontend Docker image
         run: docker build -t ding-dang-crochet-frontend:ci ./frontend
 
       - name: Scan Frontend image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'ding-dang-crochet-frontend:ci'
-          format: 'table'
-          severity: 'CRITICAL,HIGH'
-          ignore-unfixed: true
-          exit-code: '1'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 ding-dang-crochet-frontend:ci

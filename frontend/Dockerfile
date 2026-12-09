@@ -7,8 +7,8 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-# Stage 2: Serve static assets via Nginx (unprivileged-friendly)
-FROM nginx:1.27-alpine
+# Stage 2: Serve static assets via latest patched Nginx Alpine
+FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
