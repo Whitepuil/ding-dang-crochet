@@ -1,10 +1,14 @@
 package mailer
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"log"
+	"mime"
 	"net/smtp"
 	"strings"
+	"time"
 )
 
 type Mailer struct {
@@ -30,10 +34,17 @@ func (m *Mailer) SendHTML(to, subject, htmlBody string) error {
 		from = m.User
 	}
 
+	msgIDBytes := make([]byte, 8)
+	_, _ = rand.Read(msgIDBytes)
+	msgID := fmt.Sprintf("<%s.%d@dingdangcrochet.netlify.app>", hex.EncodeToString(msgIDBytes), time.Now().Unix())
+
+	encodedSubject := mime.BEncoding.Encode("utf-8", subject)
 	headers := []string{
 		fmt.Sprintf("From: Ding Dang Crochet <%s>", from),
 		fmt.Sprintf("To: %s", to),
-		fmt.Sprintf("Subject: %s", subject),
+		fmt.Sprintf("Subject: %s", encodedSubject),
+		fmt.Sprintf("Date: %s", time.Now().UTC().Format(time.RFC1123Z)),
+		fmt.Sprintf("Message-ID: %s", msgID),
 		"MIME-Version: 1.0",
 		"Content-Type: text/html; charset=UTF-8",
 	}
