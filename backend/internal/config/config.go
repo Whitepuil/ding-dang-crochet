@@ -12,11 +12,18 @@ type Config struct {
 	JWTSecret      string
 	OriginSecret   string
 	GoogleClientID string
+	FrontendURL    string
+	SMTPHost       string
+	SMTPPort       string
+	SMTPUser       string
+	SMTPPass       string
+	SMTPFrom       string
 	AdminEmail     string
 	AdminPassword  string
 }
 
 func Load() *Config {
+	smtpUser := os.Getenv("SMTP_USER")
 	cfg := &Config{
 		Port:           getEnv("PORT", "8080"),
 		AppEnv:         getEnv("APP_ENV", "development"),
@@ -24,6 +31,12 @@ func Load() *Config {
 		JWTSecret:      os.Getenv("JWT_SECRET"),
 		OriginSecret:   os.Getenv("ORIGIN_SECRET"),
 		GoogleClientID: os.Getenv("GOOGLE_CLIENT_ID"),
+		FrontendURL:    getEnv("FRONTEND_URL", "http://localhost:8080"),
+		SMTPHost:       getEnv("SMTP_HOST", "smtp.gmail.com"),
+		SMTPPort:       getEnv("SMTP_PORT", "587"),
+		SMTPUser:       smtpUser,
+		SMTPPass:       os.Getenv("SMTP_PASS"),
+		SMTPFrom:       getEnv("SMTP_FROM", smtpUser),
 		AdminEmail:     getEnv("ADMIN_EMAIL", "admin@dingdangcrochet.local"),
 		AdminPassword:  getEnv("ADMIN_PASSWORD", "admin123"),
 	}

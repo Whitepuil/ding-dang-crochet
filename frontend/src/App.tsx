@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, getToken, setToken } from './api';
+import { api } from './api';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import AdminPage from './pages/AdminPage';
@@ -9,6 +9,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import HomePage from './pages/HomePage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import ShopPage from './pages/ShopPage';
+import VerifyGooglePage from './pages/VerifyGooglePage';
 import type { BlogPost, CartItem, Product, User } from './types';
 
 const LOGIN_REDIRECT_MS = 3000;
@@ -52,15 +53,10 @@ export default function App() {
 
   useEffect(() => {
     refreshStoreData();
-    if (getToken()) {
-      api
-        .me()
-        .then((res) => setUser(res.user))
-        .catch(() => {
-          setToken(null);
-          setUser(null);
-        });
-    }
+    api
+      .me()
+      .then((res) => setUser(res.user))
+      .catch(() => setUser(null));
   }, []);
 
   const showToast = (msg: string, duration = 2800) => {
@@ -105,8 +101,12 @@ export default function App() {
     );
   };
 
-  const handleLogout = () => {
-    setToken(null);
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // ignore
+    }
     setUser(null);
     setCart([]);
     showToast('Đã đăng xuất');
@@ -120,11 +120,28 @@ export default function App() {
     return (
       <AdminPage
         onNavigate={navigate}
-        onLogout={() => {
-          setToken(null);
+        onLogout={async () => {
+          try {
+            await api.logout();
+          } catch {
+            // ignore
+          }
           setUser(null);
           setCart([]);
         }}
+      />
+    );
+  }
+
+  // Google Email Verification callback page
+  if (path.startsWith('/verify-google')) {
+    return (
+      <VerifyGooglePage
+        onVerified={(u) => {
+          setUser(u);
+          showToast(`Chào mừng ${u.full_name}!`);
+        }}
+        onNavigate={navigate}
       />
     );
   }

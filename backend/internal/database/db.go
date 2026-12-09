@@ -47,14 +47,41 @@ func MigrateAndSeed(ctx context.Context, pool *pgxpool.Pool, adminEmail, adminPa
 		email VARCHAR(120) UNIQUE NOT NULL,
 		full_name VARCHAR(100) NOT NULL,
 		phone VARCHAR(20) NOT NULL DEFAULT '',
-		password_hash TEXT NOT NULL,
+		password_hash TEXT,
+		google_id VARCHAR(120),
+		is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+		verify_token_hash TEXT,
+		verify_expires_at TIMESTAMPTZ,
+		otp_hash TEXT,
+		otp_expires_at TIMESTAMPTZ,
+		otp_attempts INT NOT NULL DEFAULT 0,
+		otp_last_sent_at TIMESTAMPTZ,
 		role VARCHAR(20) NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'admin')),
 		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
 
 	ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(60) UNIQUE;
 	ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20) NOT NULL DEFAULT '';
+	ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(120);
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT TRUE;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS verify_token_hash TEXT;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS verify_expires_at TIMESTAMPTZ;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_hash TEXT;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_attempts INT NOT NULL DEFAULT 0;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_last_sent_at TIMESTAMPTZ;
 	UPDATE users SET username = 'admin' WHERE role = 'admin' AND (username IS NULL OR username = '');
+
+	CREATE TABLE IF NOT EXISTS auth_attempts (
+		id BIGSERIAL PRIMARY KEY,
+		action VARCHAR(20) NOT NULL,
+		identifier VARCHAR(120) NOT NULL,
+		ip_address VARCHAR(64) NOT NULL,
+		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	);
+	CREATE INDEX IF NOT EXISTS idx_auth_attempts_lookup ON auth_attempts (action, identifier, created_at);
+	CREATE INDEX IF NOT EXISTS idx_auth_attempts_ip ON auth_attempts (action, ip_address, created_at);
 
 	CREATE TABLE IF NOT EXISTS products (
 		id BIGSERIAL PRIMARY KEY,

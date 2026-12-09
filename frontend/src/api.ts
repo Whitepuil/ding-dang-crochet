@@ -1,21 +1,17 @@
 import type { BlogPost, Order, Product, User } from './types';
 
-const TOKEN_KEY = 'ddc_token';
-
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-export function setToken(token: string | null) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-  }
-}
-
 export function formatVND(amount: number): string {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+}
+
+export class ApiError extends Error {
+  status: number;
+  data: Record<string, unknown>;
+  constructor(message: string, status: number, data: Record<string, unknown>) {
+    super(message);
+    this.status = status;
+    this.data = data;
+  }
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -23,21 +19,26 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
-  const token = getToken();
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
 
-  const res = await fetch(path, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  const res = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'include', // Always send/receive HttpOnly cookie (ddc_auth)
+  });
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw new ApiError(
+      typeof data.error === 'string' ? data.error : `Request failed (${res.status})`,
+      res.status,
+      data
+    );
   }
   return data as T;
 }
 
 export const api = {
   health: () => request<{ status: string; service: string; environment: string }>('/api/health'),
+
   register: (payload: {
     username: string;
     email: string;
@@ -45,25 +46,59 @@ export const api = {
     phone: string;
     password: string;
   }) =>
-    request<{ token: string; user: User }>('/api/auth/register', {
+    request<{ message: string; username: string; user: User }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
   login: (payload: { identifier?: string; email?: string; password: string }) =>
-    request<{ token: string; user: User }>('/api/auth/login', {
+    request<{ user: User }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  logout: () =>
+    request<{ message: string }>('/api/auth/logout', {
+      method: 'POST',
+    }),
+
   googleAuth: (idToken: string) =>
-    request<{ token: string; user: User }>('/api/auth/google', {
+    request<{
+      status: 'authenticated' | 'verification_required';
+      user?: User;
+      message?: string;
+      email?: string;
+    }>('/api/auth/google', {
       method: 'POST',
       body: JSON.stringify({ id_token: idToken }),
     }),
-  forgotPassword: (identifier: string) =>
-    request<{ message: string }>('/api/auth/forgot-password', {
+
+  verifyGoogle: (token: string) =>
+    request<{ message: string; user: User }>(
+      `/api/auth/verify-google?token=${encodeURIComponent(token)}`
+    ),
+
+  forgotRequest: (identifier: string) =>
+    request<{ masked_email: string; cooldown_seconds: number; message: string }>(
+      '/api/auth/forgot/request',
+      {
+        method: 'POST',
+        body: JSON.stringify({ identifier }),
+      }
+    ),
+
+  forgotVerify: (identifier: string, otp: string) =>
+    request<{ verified: boolean; message: string }>('/api/auth/forgot/verify', {
       method: 'POST',
-      body: JSON.stringify({ identifier }),
+      body: JSON.stringify({ identifier, otp }),
     }),
+
+  forgotReset: (identifier: string, otp: string, new_password: string) =>
+    request<{ message: string }>('/api/auth/forgot/reset', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, otp, new_password }),
+    }),
+
   me: () => request<{ user: User }>('/api/auth/me'),
   listUsers: () => request<{ users: User[] }>('/api/admin/users'),
 
@@ -146,12 +181,9 @@ export const api = {
   uploadImage: async (file: File): Promise<{ url: string; filename: string }> => {
     const formData = new FormData();
     formData.append('file', file);
-    const headers = new Headers();
-    const token = getToken();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
     const res = await fetch('/api/admin/upload', {
       method: 'POST',
-      headers,
+      credentials: 'include',
       body: formData,
     });
     const data = await res.json().catch(() => ({}));

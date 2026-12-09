@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { api, formatVND, getToken, setToken } from '../api';
+import { api, formatVND } from '../api';
 import type { BlogPost, Order, Product, User } from '../types';
 
 type AdminTab = 'overview' | 'orders' | 'products' | 'customers' | 'blog';
@@ -64,11 +64,6 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
   };
 
   useEffect(() => {
-    if (!getToken()) {
-      setCheckingAuth(false);
-      onNavigate('/auth');
-      return;
-    }
     api
       .me()
       .then((res) => {
@@ -80,7 +75,6 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
         loadAll();
       })
       .catch(() => {
-        setToken(null);
         setUser(null);
         onNavigate('/auth');
       })

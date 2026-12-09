@@ -13,6 +13,7 @@ import (
 	"github.com/ding-dang-crochet/backend/internal/config"
 	"github.com/ding-dang-crochet/backend/internal/database"
 	"github.com/ding-dang-crochet/backend/internal/handlers"
+	"github.com/ding-dang-crochet/backend/internal/mailer"
 	"github.com/ding-dang-crochet/backend/internal/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -41,10 +42,21 @@ func main() {
 	router.Use(middleware.VerifyOriginSecret(cfg.OriginSecret))
 	_ = router.SetTrustedProxies(nil)
 
+	mailSender := &mailer.Mailer{
+		Host: cfg.SMTPHost,
+		Port: cfg.SMTPPort,
+		User: cfg.SMTPUser,
+		Pass: cfg.SMTPPass,
+		From: cfg.SMTPFrom,
+	}
+
 	authHandler := &handlers.AuthHandler{
 		DB:             dbPool,
 		JWTSecret:      cfg.JWTSecret,
 		GoogleClientID: cfg.GoogleClientID,
+		FrontendURL:    cfg.FrontendURL,
+		IsProduction:   cfg.AppEnv == "production",
+		Mailer:         mailSender,
 	}
 	productHandler := &handlers.ProductHandler{DB: dbPool}
 	orderHandler := &handlers.OrderHandler{DB: dbPool}
@@ -70,8 +82,12 @@ func main() {
 		// Auth routes
 		api.POST("/auth/register", authHandler.Register)
 		api.POST("/auth/login", authHandler.Login)
+		api.POST("/auth/logout", authHandler.Logout)
 		api.POST("/auth/google", authHandler.GoogleAuth)
-		api.POST("/auth/forgot-password", authHandler.ForgotPassword)
+		api.GET("/auth/verify-google", authHandler.VerifyGoogle)
+		api.POST("/auth/forgot/request", authHandler.ForgotRequest)
+		api.POST("/auth/forgot/verify", authHandler.ForgotVerify)
+		api.POST("/auth/forgot/reset", authHandler.ForgotReset)
 		api.GET("/auth/me", middleware.RequireAuth(cfg.JWTSecret), authHandler.Me)
 
 		// Public product, blog & uploaded image serving

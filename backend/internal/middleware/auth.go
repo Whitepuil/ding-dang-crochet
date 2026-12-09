@@ -43,15 +43,24 @@ func VerifyOriginSecret(expectedSecret string) gin.HandlerFunc {
 	}
 }
 
+const AuthCookieName = "ddc_auth"
+
 func RequireAuth(jwtSecret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if !strings.HasPrefix(authHeader, "Bearer ") {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "missing or invalid authorization header"})
+		var tokenStr string
+		if cookieVal, err := c.Cookie(AuthCookieName); err == nil && cookieVal != "" {
+			tokenStr = cookieVal
+		} else {
+			authHeader := c.GetHeader("Authorization")
+			if strings.HasPrefix(authHeader, "Bearer ") {
+				tokenStr = strings.TrimPrefix(authHeader, "Bearer ")
+			}
+		}
+		if tokenStr == "" {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "missing or invalid authorization"})
 			return
 		}
 
-		tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
 		claims := &Claims{}
 		token, err := jwt.ParseWithClaims(tokenStr, claims, func(token *jwt.Token) (any, error) {
 			// Explicitly enforce HMAC signing method to prevent algorithm confusion attacks

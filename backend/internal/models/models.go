@@ -65,6 +65,17 @@ type ForgotPasswordRequest struct {
 	Identifier string `json:"identifier" binding:"required,min=3,max=120"`
 }
 
+type ForgotVerifyRequest struct {
+	Identifier string `json:"identifier" binding:"required,min=3,max=120"`
+	OTP        string `json:"otp" binding:"required,len=6"`
+}
+
+type ForgotResetRequest struct {
+	Identifier  string `json:"identifier" binding:"required,min=3,max=120"`
+	OTP         string `json:"otp" binding:"required,len=6"`
+	NewPassword string `json:"new_password" binding:"required,min=8,max=72"`
+}
+
 type GoogleAuthRequest struct {
 	IDToken string `json:"id_token" binding:"required"`
 }
