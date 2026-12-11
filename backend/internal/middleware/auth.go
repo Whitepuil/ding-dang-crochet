@@ -26,6 +26,24 @@ func SecurityHeaders() gin.HandlerFunc {
 	}
 }
 
+// RequireCSRFHeader blocks cross-site state-changing requests (POST/PUT/PATCH/DELETE)
+// that do not include the custom X-Requested-With: fetch header. Combined with
+// SameSite=Lax HttpOnly cookies, this prevents browser-based CSRF form submissions.
+func RequireCSRFHeader() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		switch c.Request.Method {
+		case http.MethodGet, http.MethodHead, http.MethodOptions:
+			c.Next()
+			return
+		}
+		if c.GetHeader("X-Requested-With") != "fetch" {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "missing or invalid CSRF header"})
+			return
+		}
+		c.Next()
+	}
+}
+
 // VerifyOriginSecret enforces defense-in-depth at the application layer in addition to Nginx.
 // Requests without a valid X-Origin-Secret header are rejected when ORIGIN_SECRET is configured.
 func VerifyOriginSecret(expectedSecret string) gin.HandlerFunc {

@@ -4,6 +4,10 @@
 !.env.example
 *.pem
 *.key
+Key.txt
+
+# Local backups
+backups/
 
 # Node / Frontend
 node_modules/

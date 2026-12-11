@@ -16,6 +16,7 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
+  headers.set('X-Requested-With', 'fetch');
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }
@@ -184,6 +185,9 @@ export const api = {
     const res = await fetch('/api/admin/upload', {
       method: 'POST',
       credentials: 'include',
+      headers: {
+        'X-Requested-With': 'fetch',
+      },
       body: formData,
     });
     const data = await res.json().catch(() => ({}));

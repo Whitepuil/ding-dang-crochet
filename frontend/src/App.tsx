@@ -13,15 +13,78 @@ import VerifyGooglePage from './pages/VerifyGooglePage';
 import type { BlogPost, CartItem, Product, User } from './types';
 
 const LOGIN_REDIRECT_MS = 3000;
+const CART_STORAGE_KEY = 'ddc_cart_v1';
+
+function loadStoredCart(): CartItem[] {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CartItem =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        Boolean(item.product) &&
+        typeof item.product.id === 'number' &&
+        typeof item.quantity === 'number' &&
+        item.quantity > 0
+    );
+  } catch {
+    return [];
+  }
+}
 
 export default function App() {
   const [path, setPath] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>([]);
   const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => loadStoredCart());
   const [user, setUser] = useState<User | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const redirectTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      if (cart.length === 0) {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      }
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, [cart]);
+
+  // Sync persisted cart items against latest server product prices & stock
+  useEffect(() => {
+    if (products.length === 0) return;
+    const byId = new Map(products.map((p) => [p.id, p]));
+    setCart((prev) => {
+      if (prev.length === 0) return prev;
+      let changed = false;
+      const synced: CartItem[] = [];
+      for (const item of prev) {
+        const latest = byId.get(item.product.id);
+        if (!latest || latest.stock <= 0) {
+          changed = true;
+          continue;
+        }
+        const clampedQty = Math.min(item.quantity, latest.stock);
+        if (
+          clampedQty !== item.quantity ||
+          latest.price_vnd !== item.product.price_vnd ||
+          latest.stock !== item.product.stock ||
+          latest.name !== item.product.name ||
+          latest.image_url !== item.product.image_url
+        ) {
+          changed = true;
+        }
+        synced.push({ product: latest, quantity: clampedQty });
+      }
+      return changed ? synced : prev;
+    });
+  }, [products]);
 
   const navigate = (to: string) => {
     const nextPath = to.split('?')[0];

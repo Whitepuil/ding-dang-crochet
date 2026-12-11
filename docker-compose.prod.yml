@@ -1,8 +1,16 @@
 # Production compose file for AWS EC2 (Frontend is hosted on Netlify)
+x-default-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    mem_limit: 384m
+    logging: *default-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -22,6 +30,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
+    mem_limit: 256m
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,6 +63,8 @@ services:
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
+    mem_limit: 128m
+    logging: *default-logging
     depends_on:
       - backend
     ports:

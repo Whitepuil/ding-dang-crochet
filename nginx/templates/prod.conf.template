@@ -8,9 +8,9 @@ server {
     server_tokens off;
     client_max_body_size 15m;
 
-    add_header X-Frame-Options "DENY" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # Backend Go already sets X-Frame-Options, X-Content-Type-Options, Referrer-Policy.
+    # Avoid duplicating them on proxied responses; enforce Permissions-Policy at edge.
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
     # Drop any direct request to the EC2 IP that did not come through Netlify Edge Proxy
     if ($http_x_origin_secret != "${ORIGIN_SECRET}") {

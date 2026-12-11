@@ -40,6 +40,7 @@ func main() {
 	router.Use(gin.Logger(), gin.Recovery())
 	router.Use(middleware.SecurityHeaders())
 	router.Use(middleware.VerifyOriginSecret(cfg.OriginSecret))
+	router.Use(middleware.RequireCSRFHeader())
 	_ = router.SetTrustedProxies(nil)
 
 	mailSender := &mailer.Mailer{
