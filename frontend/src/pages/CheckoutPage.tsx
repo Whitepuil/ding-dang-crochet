@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api, formatVND } from '../api';
 import SearchableSelect from '../components/SearchableSelect';
+import VietQRModal from '../components/VietQRModal';
 import { VN_34_PROVINCES } from '../data/vnLocations';
-import type { CartItem, Order, User } from '../types';
+import type { CartItem, Order, OrderPaymentStatus, User } from '../types';
 
 interface CheckoutPageProps {
   cart: CartItem[];
@@ -52,7 +53,8 @@ export default function CheckoutPage({
   const [provinceCode, setProvinceCode] = useState('');
   const [provinceName, setProvinceName] = useState('');
   const [wardName, setWardName] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'cod'>('cod');
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'vietqr'>('cod');
+  const [activeQR, setActiveQR] = useState<OrderPaymentStatus | null>(null);
 
   const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
   const [wards, setWards] = useState<WardOption[]>([]);
@@ -139,8 +141,23 @@ export default function CheckoutPage({
         setPhone((prev) => prev || user.phone!.replace(/\D/g, '').slice(0, 10));
       }
       setEmail((prev) => prev || user.email || '');
+      if (user.default_address) {
+        setStreetAddress((prev) => prev || user.default_address || '');
+      }
+      if (user.default_province) {
+        setProvinceName((prev) => prev || user.default_province || '');
+      }
+      if (user.default_ward) {
+        setWardName((prev) => prev || user.default_ward || '');
+      }
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!provinceName || provinceCode || provinces.length === 0) return;
+    const found = provinces.find((p) => p.name === provinceName);
+    if (found) setProvinceCode(String(found.code));
+  }, [provinceName, provinceCode, provinces]);
 
   const loadMyOrders = async () => {
     if (!user) return;
@@ -253,22 +270,36 @@ export default function CheckoutPage({
     const locationParts = [streetAddress.trim(), wardName, provinceName].filter(Boolean).join(', ');
     const fullShippingAddress = `${recipientName.trim()} — ${locationParts}${
       email.trim() ? ` (${email.trim()})` : ''
-    } [COD]`;
+    }`;
 
     setSubmitting(true);
     try {
       const res = await api.createOrder({
         shipping_address: fullShippingAddress,
         phone,
+        payment_method: paymentMethod,
         items: cart.map((c) => ({ product_id: c.product.id, quantity: c.quantity })),
       });
       onClearCart();
-      setStreetAddress('');
-      setProvinceCode('');
-      setProvinceName('');
-      setWardName('');
       setTouched({});
-      setSuccess(`Đặt hàng thành công! Mã đơn hàng của bạn là #${res.order.id}.`);
+      setSuccess(
+        `Đặt hàng thành công! Mã đơn hàng của bạn là #${res.order.id} (${res.order.payment_code}).`
+      );
+      if (paymentMethod === 'vietqr') {
+        setActiveQR({
+          id: res.order.id,
+          status: res.order.status,
+          payment_method: res.order.payment_method,
+          payment_status: res.order.payment_status,
+          payment_code: res.order.payment_code,
+          paid_at: res.order.paid_at,
+          total_vnd: res.order.total_vnd,
+          vietqr_url: res.order.vietqr_url,
+          bank_id: res.order.bank_id,
+          account_no: res.order.account_no,
+          account_name: res.order.account_name,
+        });
+      }
       await onOrderCreated();
       await loadMyOrders();
     } catch (err) {
@@ -509,15 +540,32 @@ export default function CheckoutPage({
                       </span>
                     </label>
 
-                    <div className="flex items-center gap-3 p-4 rounded-xl border border-outline-variant/70 bg-surface-container-low/60 opacity-60 cursor-not-allowed">
-                      <input type="radio" disabled className="w-4 h-4" />
-                      <span className="material-symbols-outlined text-outline text-[20px]">
-                        credit_card
+                    <label
+                      className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${
+                        paymentMethod === 'vietqr'
+                          ? 'border-primary bg-primary-fixed/30'
+                          : 'border-outline-variant bg-surface'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        checked={paymentMethod === 'vietqr'}
+                        onChange={() => setPaymentMethod('vietqr')}
+                        className="accent-[#944520] w-4 h-4"
+                      />
+                      <span className="material-symbols-outlined text-primary text-[20px]">
+                        qr_code_2
                       </span>
-                      <span className="text-sm font-semibold text-outline">
-                        Thẻ tín dụng (sắp ra mắt)
-                      </span>
-                    </div>
+                      <div>
+                        <span className="text-sm font-bold text-on-surface block">
+                          Chuyển khoản VietQR
+                        </span>
+                        <span className="text-[11px] text-on-surface-variant">
+                          Quét QR động, tự xác nhận 24/7
+                        </span>
+                      </div>
+                    </label>
                   </div>
                 </div>
               </form>
@@ -670,10 +718,35 @@ export default function CheckoutPage({
                         </li>
                       ))}
                     </ul>
-                    <div className="pt-2 border-t border-outline-variant/70 flex justify-between font-bold text-primary">
+                    <div className="pt-2 border-t border-outline-variant/70 flex items-center justify-between font-bold text-primary">
                       <span>Tổng cộng</span>
                       <span>{formatVND(o.total_vnd)}</span>
                     </div>
+                    {o.payment_method === 'vietqr' &&
+                      o.payment_status !== 'paid' &&
+                      o.status !== 'cancelled' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveQR({
+                              id: o.id,
+                              status: o.status,
+                              payment_method: o.payment_method,
+                              payment_status: o.payment_status,
+                              payment_code: o.payment_code,
+                              paid_at: o.paid_at,
+                              total_vnd: o.total_vnd,
+                              vietqr_url: o.vietqr_url,
+                              bank_id: o.bank_id,
+                              account_no: o.account_no,
+                              account_name: o.account_name,
+                            })
+                          }
+                          className="w-full mt-2 py-2 rounded-full bg-primary/15 text-primary text-xs font-bold hover:bg-primary hover:text-on-primary transition-colors"
+                        >
+                          Mở mã VietQR ({o.payment_code})
+                        </button>
+                      )}
                   </div>
                 ))}
               </div>
@@ -681,6 +754,17 @@ export default function CheckoutPage({
           </div>
         )}
       </section>
+
+      {activeQR && (
+        <VietQRModal
+          orderId={activeQR.id}
+          initialData={activeQR}
+          onClose={() => setActiveQR(null)}
+          onPaid={() => {
+            loadMyOrders();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -4,6 +4,10 @@ export interface User {
   email: string;
   full_name: string;
   phone?: string;
+  default_address?: string;
+  default_province?: string;
+  default_ward?: string;
+  has_password?: boolean;
   role: 'customer' | 'admin';
   created_at: string;
 }
@@ -37,8 +41,44 @@ export interface Order {
   shipping_address: string;
   phone: string;
   status: string;
+  payment_method: 'cod' | 'vietqr' | string;
+  payment_status: 'unpaid' | 'paid' | 'refunded' | string;
+  payment_code: string;
+  paid_at?: string | null;
   total_vnd: number;
+  vietqr_url?: string;
+  bank_id?: string;
+  account_no?: string;
+  account_name?: string;
   items: OrderItem[];
+  created_at: string;
+}
+
+export interface OrderPaymentStatus {
+  id: number;
+  status: string;
+  payment_method: string;
+  payment_status: string;
+  payment_code: string;
+  paid_at?: string | null;
+  total_vnd: number;
+  vietqr_url?: string;
+  bank_id?: string;
+  account_no?: string;
+  account_name?: string;
+}
+
+export interface AuditLog {
+  id: number;
+  actor_id?: number | null;
+  actor_email: string;
+  actor_role: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  ip_address: string;
+  status: 'success' | 'warning' | 'blocked';
+  details: string;
   created_at: string;
 }
 

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -59,10 +60,24 @@ func main() {
 		IsProduction:   cfg.AppEnv == "production",
 		Mailer:         mailSender,
 	}
+	adminNotifyEmail := cfg.AdminEmail
+	if adminNotifyEmail == "" || strings.HasSuffix(adminNotifyEmail, ".local") {
+		adminNotifyEmail = cfg.SMTPUser
+	}
+
 	productHandler := &handlers.ProductHandler{DB: dbPool}
-	orderHandler := &handlers.OrderHandler{DB: dbPool}
+	orderHandler := &handlers.OrderHandler{
+		DB:                 dbPool,
+		Mailer:             mailSender,
+		AdminNotifyEmail:   adminNotifyEmail,
+		VietQRBankID:       cfg.VietQRBankID,
+		VietQRAccountNo:    cfg.VietQRAccountNo,
+		VietQRAccountName:  cfg.VietQRAccountName,
+		SePayWebhookAPIKey: cfg.SePayWebhookAPIKey,
+	}
 	blogHandler := &handlers.BlogHandler{DB: dbPool}
 	uploadHandler := &handlers.UploadHandler{UploadDir: "/data/uploads"}
+	auditHandler := &handlers.AuditHandler{DB: dbPool}
 
 	api := router.Group("/api")
 	{
@@ -90,6 +105,11 @@ func main() {
 		api.POST("/auth/forgot/verify", authHandler.ForgotVerify)
 		api.POST("/auth/forgot/reset", authHandler.ForgotReset)
 		api.GET("/auth/me", middleware.RequireAuth(cfg.JWTSecret), authHandler.Me)
+		api.PUT("/auth/profile", middleware.RequireAuth(cfg.JWTSecret), authHandler.UpdateProfile)
+		api.PUT("/auth/password", middleware.RequireAuth(cfg.JWTSecret), authHandler.ChangePassword)
+
+		// SePay real-time payment webhook (authenticated via SEPAY_WEBHOOK_API_KEY)
+		api.POST("/webhooks/sepay", orderHandler.SePayWebhook)
 
 		// Public product, blog & uploaded image serving
 		api.GET("/products", productHandler.List)
@@ -104,9 +124,11 @@ func main() {
 		{
 			authRoutes.POST("/orders", orderHandler.Create)
 			authRoutes.GET("/orders", orderHandler.List)
+			authRoutes.GET("/orders/:id/payment-status", orderHandler.PaymentStatus)
+			authRoutes.POST("/orders/:id/cancel", orderHandler.CancelByUser)
 		}
 
-		// Admin-only product, order, user & blog management
+		// Admin-only product, order, user, blog & security audit management
 		adminRoutes := api.Group("/admin")
 		adminRoutes.Use(middleware.RequireAuth(cfg.JWTSecret), middleware.RequireAdmin())
 		{
@@ -115,6 +137,7 @@ func main() {
 			adminRoutes.DELETE("/products/:id", productHandler.Delete)
 			adminRoutes.PATCH("/orders/:id/status", orderHandler.UpdateStatus)
 			adminRoutes.GET("/users", authHandler.ListUsers)
+			adminRoutes.GET("/audit-logs", auditHandler.List)
 			adminRoutes.POST("/posts", blogHandler.Create)
 			adminRoutes.DELETE("/posts/:id", blogHandler.Delete)
 			adminRoutes.POST("/upload", uploadHandler.UploadImage)

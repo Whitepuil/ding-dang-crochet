@@ -36,6 +36,11 @@ func RequireCSRFHeader() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		// Server-to-server webhooks authenticate via dedicated API key rather than browser CSRF headers.
+		if strings.HasPrefix(c.Request.URL.Path, "/api/webhooks/") {
+			c.Next()
+			return
+		}
 		if c.GetHeader("X-Requested-With") != "fetch" {
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "missing or invalid CSRF header"})
 			return

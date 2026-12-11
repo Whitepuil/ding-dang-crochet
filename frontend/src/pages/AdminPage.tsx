@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { api, formatVND } from '../api';
-import type { BlogPost, Order, Product, User } from '../types';
+import type { AuditLog, BlogPost, Order, Product, User } from '../types';
 
-type AdminTab = 'overview' | 'orders' | 'products' | 'customers' | 'blog';
+type AdminTab = 'overview' | 'orders' | 'products' | 'customers' | 'blog' | 'audit';
 
 interface AdminPageProps {
   onNavigate: (path: string) => void;
@@ -18,6 +18,8 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditStatusFilter, setAuditStatusFilter] = useState<string>('');
 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -48,16 +50,18 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
 
   const loadAll = async () => {
     try {
-      const [prodRes, ordRes, userRes, postRes] = await Promise.all([
+      const [prodRes, ordRes, userRes, postRes, auditRes] = await Promise.all([
         api.listProducts(),
         api.listOrders(),
         api.listUsers(),
         api.listPosts(),
+        api.listAuditLogs({ limit: 150 }),
       ]);
       setProducts(prodRes.products);
       setOrders(ordRes.orders);
       setUsers(userRes.users);
       setPosts(postRes.posts);
+      setAuditLogs(auditRes.logs);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không tải được dữ liệu quản trị');
     }
@@ -266,6 +270,12 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
     { id: 'products', icon: 'inventory_2', label: 'Sản phẩm' },
     { id: 'customers', icon: 'group', label: 'Khách hàng' },
     { id: 'blog', icon: 'edit_note', label: 'Bài viết Blog' },
+    {
+      id: 'audit',
+      icon: 'shield',
+      label: 'Nhật ký bảo mật',
+      badge: auditLogs.filter((l) => l.status === 'blocked').length,
+    },
   ];
 
   return (
@@ -409,19 +419,57 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
                     className="bg-surface-container-lowest clean-card rounded-2xl p-5 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <strong className="font-display text-lg">
-                        Đơn #{o.id} — {o.customer_email}
-                      </strong>
-                      <select
-                        value={o.status}
-                        onChange={(e) => handleOrderStatus(o.id, e.target.value)}
-                        className="px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-xs font-bold"
-                      >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="font-display text-lg">
+                          Đơn #{o.id} — {o.customer_email}
+                        </strong>
+                        <span className="px-2.5 py-0.5 rounded-full bg-surface-container text-xs font-mono font-bold text-on-surface-variant">
+                          {o.payment_code}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                            o.payment_status === 'paid'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-900'
+                          }`}
+                        >
+                          {o.payment_method === 'vietqr' ? 'VietQR' : 'COD'} •{' '}
+                          {o.payment_status === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {o.payment_status !== 'paid' && o.status !== 'cancelled' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              clearMessages();
+                              try {
+                                const nextStatus = o.status === 'pending' ? 'confirmed' : o.status;
+                                await api.updateOrderStatus(o.id, nextStatus, 'paid');
+                                setNotice(`Đã xác nhận thanh toán cho đơn #${o.id}`);
+                                await loadAll();
+                              } catch (err) {
+                                setError(
+                                  err instanceof Error ? err.message : 'Không thể xác nhận thanh toán'
+                                );
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold hover:bg-emerald-200 transition-colors"
+                          >
+                            Xác nhận đã nhận tiền
+                          </button>
+                        )}
+                        <select
+                          value={o.status}
+                          onChange={(e) => handleOrderStatus(o.id, e.target.value)}
+                          className="px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-xs font-bold"
+                        >
                         <option value="pending">pending (Chờ xác nhận)</option>
                         <option value="confirmed">confirmed (Đã xác nhận)</option>
                         <option value="shipped">shipped (Đang giao)</option>
                         <option value="cancelled">cancelled (Đã hủy)</option>
-                      </select>
+                        </select>
+                      </div>
                     </div>
                     <p className="text-xs text-on-surface-variant">
                       SĐT: {o.phone} • Địa chỉ: {o.shipping_address}
@@ -772,6 +820,105 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'audit' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="font-display text-2xl font-bold">
+                  Nhật ký Bảo mật &amp; Hệ thống ({auditLogs.length})
+                </h1>
+                <p className="text-xs text-on-surface-variant">
+                  Ghi nhận tự động các sự kiện đăng nhập, chặn brute-force, SePay Webhook và thao tác đơn hàng.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { value: '', label: 'Tất cả' },
+                  { value: 'success', label: 'Thành công' },
+                  { value: 'warning', label: 'Cảnh báo' },
+                  { value: 'blocked', label: 'Đã chặn' },
+                ].map((f) => (
+                  <button
+                    key={f.value || 'all'}
+                    type="button"
+                    onClick={() => setAuditStatusFilter(f.value)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      auditStatusFilter === f.value
+                        ? 'bg-primary text-on-primary'
+                        : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={loadAll}
+                  className="px-3.5 py-1.5 rounded-full border border-outline-variant text-xs font-bold hover:border-primary hover:text-primary"
+                >
+                  Làm mới
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest clean-card rounded-2xl overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-surface-container-low border-b border-outline-variant/60 text-on-surface-variant">
+                  <tr>
+                    <th className="py-3 px-4 font-bold">Thời gian</th>
+                    <th className="py-3 px-4 font-bold">Trạng thái</th>
+                    <th className="py-3 px-4 font-bold">Sự kiện</th>
+                    <th className="py-3 px-4 font-bold">Tài khoản / Nguồn</th>
+                    <th className="py-3 px-4 font-bold">IP</th>
+                    <th className="py-3 px-4 font-bold">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant/40">
+                  {auditLogs
+                    .filter((l) => !auditStatusFilter || l.status === auditStatusFilter)
+                    .map((log) => (
+                      <tr key={log.id} className="hover:bg-surface-container-low/50">
+                        <td className="py-2.5 px-4 whitespace-nowrap text-on-surface-variant">
+                          {new Date(log.created_at).toLocaleString('vi-VN')}
+                        </td>
+                        <td className="py-2.5 px-4 whitespace-nowrap">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full font-bold ${
+                              log.status === 'blocked'
+                                ? 'bg-red-100 text-red-800'
+                                : log.status === 'warning'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {log.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 font-mono font-bold text-on-surface">
+                          {log.action}
+                        </td>
+                        <td className="py-2.5 px-4 text-on-surface">
+                          {log.actor_email || '—'}{' '}
+                          <span className="text-on-surface-variant">({log.actor_role})</span>
+                        </td>
+                        <td className="py-2.5 px-4 font-mono text-on-surface-variant">
+                          {log.ip_address || '—'}
+                        </td>
+                        <td className="py-2.5 px-4 text-on-surface">{log.details}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+              {auditLogs.filter((l) => !auditStatusFilter || l.status === auditStatusFilter)
+                .length === 0 && (
+                <p className="p-6 text-center text-sm text-on-surface-variant">
+                  Chưa có bản ghi nhật ký nào khớp bộ lọc.
+                </p>
+              )}
             </div>
           </div>
         )}

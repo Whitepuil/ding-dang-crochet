@@ -1,4 +1,4 @@
-import type { BlogPost, Order, Product, User } from './types';
+import type { AuditLog, BlogPost, Order, OrderPaymentStatus, Product, User } from './types';
 
 export function formatVND(amount: number): string {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
@@ -101,7 +101,31 @@ export const api = {
     }),
 
   me: () => request<{ user: User }>('/api/auth/me'),
+  updateProfile: (payload: {
+    full_name: string;
+    phone: string;
+    default_address: string;
+    default_province: string;
+    default_ward: string;
+  }) =>
+    request<{ message: string; user: User }>('/api/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload: { current_password: string; new_password: string }) =>
+    request<{ message: string }>('/api/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
   listUsers: () => request<{ users: User[] }>('/api/admin/users'),
+  listAuditLogs: (params?: { status?: string; action?: string; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.action) qs.set('action', params.action);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    const q = qs.toString();
+    return request<{ logs: AuditLog[] }>(`/api/admin/audit-logs${q ? `?${q}` : ''}`);
+  },
 
   listProducts: (category?: string) => {
     const query = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
@@ -145,6 +169,7 @@ export const api = {
   createOrder: (payload: {
     shipping_address: string;
     phone: string;
+    payment_method?: 'cod' | 'vietqr';
     items: { product_id: number; quantity: number }[];
   }) =>
     request<{ order: Order }>('/api/orders', {
@@ -152,11 +177,20 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   listOrders: () => request<{ orders: Order[] }>('/api/orders'),
-  updateOrderStatus: (id: number, status: string) =>
-    request<{ message: string; id: number; status: string }>(`/api/admin/orders/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
+  getOrderPaymentStatus: (id: number) =>
+    request<OrderPaymentStatus>(`/api/orders/${id}/payment-status`),
+  cancelOrder: (id: number) =>
+    request<{ message: string; id: number; status: string }>(`/api/orders/${id}/cancel`, {
+      method: 'POST',
     }),
+  updateOrderStatus: (id: number, status: string, payment_status?: string) =>
+    request<{ message: string; id: number; status: string; payment_status: string }>(
+      `/api/admin/orders/${id}/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payment_status ? { status, payment_status } : { status }),
+      }
+    ),
 
   listPosts: (category?: string) => {
     const query = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';

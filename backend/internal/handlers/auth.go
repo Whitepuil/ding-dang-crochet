@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ding-dang-crochet/backend/internal/audit"
 	"github.com/ding-dang-crochet/backend/internal/mailer"
 	"github.com/ding-dang-crochet/backend/internal/middleware"
 	"github.com/ding-dang-crochet/backend/internal/models"
@@ -262,6 +263,14 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	// Brute-force check BEFORE touching password verification
 	if blocked, remaining := h.checkRateLimit(ctx, "login", identifier, ip); blocked {
+		audit.Record(h.DB, audit.Entry{
+			ActorEmail: identifier,
+			Action:     "auth_login_locked",
+			TargetType: "user",
+			IPAddress:  ip,
+			Status:     "blocked",
+			Details:    fmt.Sprintf("Chặn brute-force 429 (còn %s)", formatVietnameseDuration(remaining)),
+		})
 		c.JSON(http.StatusTooManyRequests, gin.H{
 			"error": fmt.Sprintf("Bạn đã thực hiện quá nhiều lần. Vui lòng thử lại sau %s.", formatVietnameseDuration(remaining)),
 		})
@@ -306,6 +315,18 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	if !pwHash.Valid || bcrypt.CompareHashAndPassword([]byte(pwHash.String), []byte(req.Password)) != nil {
 		h.recordAttempt(ctx, "login", identifier, ip)
+		uid := user.ID
+		audit.Record(h.DB, audit.Entry{
+			ActorID:    &uid,
+			ActorEmail: user.Email,
+			ActorRole:  user.Role,
+			Action:     "auth_login_failed",
+			TargetType: "user",
+			TargetID:   fmt.Sprintf("%d", user.ID),
+			IPAddress:  ip,
+			Status:     "warning",
+			Details:    "Nhập sai mật khẩu",
+		})
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Tên đăng nhập/email hoặc mật khẩu không đúng."})
 		return
 	}
@@ -741,21 +762,168 @@ func (h *AuthHandler) ForgotReset(c *gin.Context) {
 	}
 
 	h.clearAccountAttempts(ctx, "login", identifier, username, email)
+	uid := userID
+	audit.Record(h.DB, audit.Entry{
+		ActorID:    &uid,
+		ActorEmail: email,
+		ActorRole:  role,
+		Action:     "auth_password_reset",
+		TargetType: "user",
+		TargetID:   fmt.Sprintf("%d", userID),
+		IPAddress:  h.clientIP(c),
+		Status:     "success",
+		Details:    "Đặt lại mật khẩu thành công qua OTP 3 bước",
+	})
 	c.JSON(http.StatusOK, gin.H{"message": "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới ngay bây giờ."})
 }
 
 func (h *AuthHandler) Me(c *gin.Context) {
 	userID := c.GetInt64("userID")
-	var user models.User
+	var (
+		user   models.User
+		pwHash sql.NullString
+	)
 	err := h.DB.QueryRow(c.Request.Context(),
-		`SELECT id, COALESCE(username, ''), email, full_name, phone, role, created_at FROM users WHERE id = $1`,
+		`SELECT id, COALESCE(username, ''), email, full_name, phone,
+		        COALESCE(default_address, ''), COALESCE(default_province, ''), COALESCE(default_ward, ''),
+		        password_hash, role, created_at
+		 FROM users WHERE id = $1`,
 		userID,
-	).Scan(&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone, &user.Role, &user.CreatedAt)
+	).Scan(
+		&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone,
+		&user.DefaultAddress, &user.DefaultProvince, &user.DefaultWard,
+		&pwHash, &user.Role, &user.CreatedAt,
+	)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 		return
 	}
+	user.HasPassword = pwHash.Valid && pwHash.String != ""
 	c.JSON(http.StatusOK, gin.H{"user": user})
+}
+
+func (h *AuthHandler) UpdateProfile(c *gin.Context) {
+	var req models.UpdateProfileRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Thông tin hồ sơ không hợp lệ (họ tên tối thiểu 2 ký tự)"})
+		return
+	}
+
+	userID := c.GetInt64("userID")
+	var (
+		user   models.User
+		pwHash sql.NullString
+	)
+	err := h.DB.QueryRow(c.Request.Context(),
+		`UPDATE users
+		 SET full_name = $1, phone = $2, default_address = $3, default_province = $4, default_ward = $5
+		 WHERE id = $6
+		 RETURNING id, COALESCE(username, ''), email, full_name, phone,
+		           COALESCE(default_address, ''), COALESCE(default_province, ''), COALESCE(default_ward, ''),
+		           password_hash, role, created_at`,
+		strings.TrimSpace(req.FullName),
+		strings.TrimSpace(req.Phone),
+		strings.TrimSpace(req.DefaultAddress),
+		strings.TrimSpace(req.DefaultProvince),
+		strings.TrimSpace(req.DefaultWard),
+		userID,
+	).Scan(
+		&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone,
+		&user.DefaultAddress, &user.DefaultProvince, &user.DefaultWard,
+		&pwHash, &user.Role, &user.CreatedAt,
+	)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể cập nhật thông tin cá nhân"})
+		return
+	}
+	user.HasPassword = pwHash.Valid && pwHash.String != ""
+	uid := user.ID
+	audit.Record(h.DB, audit.Entry{
+		ActorID:    &uid,
+		ActorEmail: user.Email,
+		ActorRole:  user.Role,
+		Action:     "profile_updated",
+		TargetType: "user",
+		TargetID:   fmt.Sprintf("%d", user.ID),
+		IPAddress:  h.clientIP(c),
+		Status:     "success",
+		Details:    "Cập nhật thông tin hồ sơ & địa chỉ mặc định",
+	})
+	c.JSON(http.StatusOK, gin.H{"message": "Đã lưu thông tin cá nhân", "user": user})
+}
+
+func (h *AuthHandler) ChangePassword(c *gin.Context) {
+	var req models.ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Mật khẩu mới phải có từ 8 đến 72 ký tự"})
+		return
+	}
+
+	userID := c.GetInt64("userID")
+	ctx := c.Request.Context()
+
+	var (
+		email  string
+		role   string
+		pwHash sql.NullString
+	)
+	if err := h.DB.QueryRow(ctx,
+		`SELECT email, role, password_hash FROM users WHERE id = $1`,
+		userID,
+	).Scan(&email, &role, &pwHash); err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Không tìm thấy tài khoản"})
+		return
+	}
+
+	// If account already has a password, verify current password first
+	if pwHash.Valid && pwHash.String != "" {
+		if req.CurrentPassword == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Vui lòng nhập mật khẩu hiện tại"})
+			return
+		}
+		if bcrypt.CompareHashAndPassword([]byte(pwHash.String), []byte(req.CurrentPassword)) != nil {
+			uid := userID
+			audit.Record(h.DB, audit.Entry{
+				ActorID:    &uid,
+				ActorEmail: email,
+				ActorRole:  role,
+				Action:     "auth_password_change_failed",
+				TargetType: "user",
+				TargetID:   fmt.Sprintf("%d", userID),
+				IPAddress:  h.clientIP(c),
+				Status:     "warning",
+				Details:    "Nhập sai mật khẩu hiện tại khi đổi mật khẩu",
+			})
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Mật khẩu hiện tại không đúng"})
+			return
+		}
+	}
+
+	newHash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), 12)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể mã hóa mật khẩu mới"})
+		return
+	}
+
+	if _, err := h.DB.Exec(ctx, `UPDATE users SET password_hash = $1 WHERE id = $2`, string(newHash), userID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể cập nhật mật khẩu"})
+		return
+	}
+
+	uid := userID
+	audit.Record(h.DB, audit.Entry{
+		ActorID:    &uid,
+		ActorEmail: email,
+		ActorRole:  role,
+		Action:     "auth_password_changed",
+		TargetType: "user",
+		TargetID:   fmt.Sprintf("%d", userID),
+		IPAddress:  h.clientIP(c),
+		Status:     "success",
+		Details:    "Đổi mật khẩu tài khoản thành công",
+	})
+
+	c.JSON(http.StatusOK, gin.H{"message": "Đổi mật khẩu thành công!"})
 }
 
 func (h *AuthHandler) ListUsers(c *gin.Context) {

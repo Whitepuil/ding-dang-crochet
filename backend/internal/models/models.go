@@ -3,14 +3,18 @@ package models
 import "time"
 
 type User struct {
-	ID           int64     `json:"id"`
-	Username     string    `json:"username"`
-	Email        string    `json:"email"`
-	FullName     string    `json:"full_name"`
-	Phone        string    `json:"phone"`
-	PasswordHash string    `json:"-"`
-	Role         string    `json:"role"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID              int64     `json:"id"`
+	Username        string    `json:"username"`
+	Email           string    `json:"email"`
+	FullName        string    `json:"full_name"`
+	Phone           string    `json:"phone"`
+	DefaultAddress  string    `json:"default_address"`
+	DefaultProvince string    `json:"default_province"`
+	DefaultWard     string    `json:"default_ward"`
+	HasPassword     bool      `json:"has_password"`
+	PasswordHash    string    `json:"-"`
+	Role            string    `json:"role"`
+	CreatedAt       time.Time `json:"created_at"`
 }
 
 type Product struct {
@@ -33,7 +37,15 @@ type Order struct {
 	ShippingAddress string      `json:"shipping_address"`
 	Phone           string      `json:"phone"`
 	Status          string      `json:"status"`
+	PaymentMethod   string      `json:"payment_method"`
+	PaymentStatus   string      `json:"payment_status"`
+	PaymentCode     string      `json:"payment_code"`
+	PaidAt          *time.Time  `json:"paid_at,omitempty"`
 	TotalVND        int64       `json:"total_vnd"`
+	VietQRURL       string      `json:"vietqr_url,omitempty"`
+	BankID          string      `json:"bank_id,omitempty"`
+	AccountNo       string      `json:"account_no,omitempty"`
+	AccountName     string      `json:"account_name,omitempty"`
 	Items           []OrderItem `json:"items"`
 	CreatedAt       time.Time   `json:"created_at"`
 }
@@ -98,7 +110,48 @@ type CreateOrderItemInput struct {
 type CreateOrderRequest struct {
 	ShippingAddress string                 `json:"shipping_address" binding:"required,min=5,max=300"`
 	Phone           string                 `json:"phone" binding:"required,min=8,max=20"`
+	PaymentMethod   string                 `json:"payment_method" binding:"omitempty,oneof=cod vietqr"`
 	Items           []CreateOrderItemInput `json:"items" binding:"required,min=1,dive"`
+}
+
+type UpdateProfileRequest struct {
+	FullName        string `json:"full_name" binding:"required,min=2,max=100"`
+	Phone           string `json:"phone" binding:"max=20"`
+	DefaultAddress  string `json:"default_address" binding:"max=250"`
+	DefaultProvince string `json:"default_province" binding:"max=120"`
+	DefaultWard     string `json:"default_ward" binding:"max=120"`
+}
+
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"current_password" binding:"max=72"`
+	NewPassword     string `json:"new_password" binding:"required,min=8,max=72"`
+}
+
+type AuditLog struct {
+	ID         int64     `json:"id"`
+	ActorID    *int64    `json:"actor_id,omitempty"`
+	ActorEmail string    `json:"actor_email"`
+	ActorRole  string    `json:"actor_role"`
+	Action     string    `json:"action"`
+	TargetType string    `json:"target_type"`
+	TargetID   string    `json:"target_id"`
+	IPAddress  string    `json:"ip_address"`
+	Status     string    `json:"status"`
+	Details    string    `json:"details"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+type SePayWebhookPayload struct {
+	ID              int64  `json:"id"`
+	Gateway         string `json:"gateway"`
+	TransactionDate string `json:"transactionDate"`
+	AccountNumber   string `json:"accountNumber"`
+	Code            string `json:"code"`
+	Content         string `json:"content"`
+	TransferType    string `json:"transferType"`
+	TransferAmount  int64  `json:"transferAmount"`
+	ReferenceCode   string `json:"referenceCode"`
+	Description     string `json:"description"`
 }
 
 type BlogPost struct {

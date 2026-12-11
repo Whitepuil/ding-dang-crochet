@@ -8,6 +8,7 @@ import BlogPage from './pages/BlogPage';
 import CheckoutPage from './pages/CheckoutPage';
 import HomePage from './pages/HomePage';
 import ProductDetailPage from './pages/ProductDetailPage';
+import ProfilePage from './pages/ProfilePage';
 import ShopPage from './pages/ShopPage';
 import VerifyGooglePage from './pages/VerifyGooglePage';
 import type { BlogPost, CartItem, Product, User } from './types';
@@ -258,6 +259,16 @@ export default function App() {
             onUpdateQty={updateCartQty}
             onClearCart={() => setCart([])}
             onOrderCreated={refreshStoreData}
+            onNavigate={navigate}
+          />
+        ) : path.startsWith('/profile') ? (
+          <ProfilePage
+            user={user}
+            onUserUpdated={(updated) => {
+              setUser(updated);
+              showToast('Đã cập nhật thông tin tài khoản');
+            }}
+            onOrdersChanged={refreshStoreData}
             onNavigate={navigate}
           />
         ) : path.startsWith('/blog') ? (

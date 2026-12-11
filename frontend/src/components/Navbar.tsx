@@ -80,11 +80,12 @@ export default function Navbar({
             <div className="hidden sm:flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => go('/checkout')}
-                className="text-sm font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors"
-                title={user.email}
+                onClick={() => go(user.role === 'admin' ? '/admin' : '/profile')}
+                className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors"
+                title={user.role === 'admin' ? 'Trang quản trị' : 'Tài khoản & Đơn hàng'}
               >
-                {user.full_name}
+                <span className="material-symbols-outlined text-[18px] text-primary">person</span>
+                <span>{user.full_name}</span>
               </button>
               <button
                 type="button"
@@ -150,16 +151,25 @@ export default function Navbar({
           ))}
           <div className="pt-2.5 border-t border-outline-variant/60">
             {user ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onLogout();
-                }}
-                className="text-base font-bold text-primary"
-              >
-                Đăng xuất ({user.full_name})
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => go(user.role === 'admin' ? '/admin' : '/profile')}
+                  className="block text-base font-bold text-on-surface"
+                >
+                  Tài khoản ({user.full_name})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onLogout();
+                  }}
+                  className="block text-base font-bold text-primary"
+                >
+                  Đăng xuất
+                </button>
+              </div>
             ) : (
               <button
                 type="button"

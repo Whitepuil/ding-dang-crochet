@@ -71,6 +71,9 @@ func MigrateAndSeed(ctx context.Context, pool *pgxpool.Pool, adminEmail, adminPa
 	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ;
 	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_attempts INT NOT NULL DEFAULT 0;
 	ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_last_sent_at TIMESTAMPTZ;
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS default_address TEXT NOT NULL DEFAULT '';
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS default_province VARCHAR(120) NOT NULL DEFAULT '';
+	ALTER TABLE users ADD COLUMN IF NOT EXISTS default_ward VARCHAR(120) NOT NULL DEFAULT '';
 	UPDATE users SET username = 'admin' WHERE role = 'admin' AND (username IS NULL OR username = '');
 
 	CREATE TABLE IF NOT EXISTS auth_attempts (
@@ -105,9 +108,37 @@ func MigrateAndSeed(ctx context.Context, pool *pgxpool.Pool, adminEmail, adminPa
 		shipping_address TEXT NOT NULL,
 		phone VARCHAR(20) NOT NULL,
 		status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'shipped', 'cancelled')),
+		payment_method VARCHAR(20) NOT NULL DEFAULT 'cod' CHECK (payment_method IN ('cod', 'vietqr')),
+		payment_status VARCHAR(20) NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'refunded')),
+		payment_code VARCHAR(40) UNIQUE,
+		paid_at TIMESTAMPTZ,
+		sepay_tx_id BIGINT UNIQUE,
 		total_vnd BIGINT NOT NULL CHECK (total_vnd >= 0),
 		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
+
+	ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(20) NOT NULL DEFAULT 'cod';
+	ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(20) NOT NULL DEFAULT 'unpaid';
+	ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_code VARCHAR(40) UNIQUE;
+	ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+	ALTER TABLE orders ADD COLUMN IF NOT EXISTS sepay_tx_id BIGINT UNIQUE;
+	UPDATE orders SET payment_code = 'DDC' || id::text WHERE payment_code IS NULL;
+
+	CREATE TABLE IF NOT EXISTS audit_logs (
+		id BIGSERIAL PRIMARY KEY,
+		actor_id BIGINT,
+		actor_email VARCHAR(120) NOT NULL DEFAULT '',
+		actor_role VARCHAR(20) NOT NULL DEFAULT 'anonymous',
+		action VARCHAR(60) NOT NULL,
+		target_type VARCHAR(40) NOT NULL DEFAULT '',
+		target_id VARCHAR(60) NOT NULL DEFAULT '',
+		ip_address VARCHAR(64) NOT NULL DEFAULT '',
+		status VARCHAR(20) NOT NULL DEFAULT 'success' CHECK (status IN ('success', 'warning', 'blocked')),
+		details TEXT NOT NULL DEFAULT '',
+		created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+	);
+	CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs (created_at DESC);
+	CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs (action, created_at DESC);
 
 	CREATE TABLE IF NOT EXISTS order_items (
 		id BIGSERIAL PRIMARY KEY,
