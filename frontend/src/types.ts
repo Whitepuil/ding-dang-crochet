@@ -8,6 +8,7 @@ export interface User {
   default_province?: string;
   default_ward?: string;
   has_password?: boolean;
+  auth_provider?: 'local' | 'google';
   role: 'customer' | 'admin';
   created_at: string;
 }

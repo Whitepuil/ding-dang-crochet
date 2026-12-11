@@ -170,9 +170,9 @@ export default function VietQRModal({
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-3 py-2.5 px-4 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-xs font-semibold">
+            <div className="flex items-center justify-center gap-3 py-2.5 px-4 rounded-2xl bg-primary-fixed/45 border border-primary/25 text-on-primary-fixed text-xs font-semibold">
               <span
-                className={`inline-block w-4 h-4 border-2 border-amber-700 border-t-transparent rounded-full animate-spin ${
+                className={`inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin ${
                   checking ? 'opacity-100' : 'opacity-80'
                 }`}
               />

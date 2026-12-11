@@ -780,25 +780,31 @@ func (h *AuthHandler) ForgotReset(c *gin.Context) {
 func (h *AuthHandler) Me(c *gin.Context) {
 	userID := c.GetInt64("userID")
 	var (
-		user   models.User
-		pwHash sql.NullString
+		user     models.User
+		pwHash   sql.NullString
+		googleID sql.NullString
 	)
 	err := h.DB.QueryRow(c.Request.Context(),
 		`SELECT id, COALESCE(username, ''), email, full_name, phone,
 		        COALESCE(default_address, ''), COALESCE(default_province, ''), COALESCE(default_ward, ''),
-		        password_hash, role, created_at
+		        password_hash, google_id, role, created_at
 		 FROM users WHERE id = $1`,
 		userID,
 	).Scan(
 		&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone,
 		&user.DefaultAddress, &user.DefaultProvince, &user.DefaultWard,
-		&pwHash, &user.Role, &user.CreatedAt,
+		&pwHash, &googleID, &user.Role, &user.CreatedAt,
 	)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 		return
 	}
 	user.HasPassword = pwHash.Valid && pwHash.String != ""
+	if googleID.Valid && googleID.String != "" && !user.HasPassword {
+		user.AuthProvider = "google"
+	} else {
+		user.AuthProvider = "local"
+	}
 	c.JSON(http.StatusOK, gin.H{"user": user})
 }
 
@@ -811,8 +817,9 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 
 	userID := c.GetInt64("userID")
 	var (
-		user   models.User
-		pwHash sql.NullString
+		user     models.User
+		pwHash   sql.NullString
+		googleID sql.NullString
 	)
 	err := h.DB.QueryRow(c.Request.Context(),
 		`UPDATE users
@@ -820,7 +827,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 		 WHERE id = $6
 		 RETURNING id, COALESCE(username, ''), email, full_name, phone,
 		           COALESCE(default_address, ''), COALESCE(default_province, ''), COALESCE(default_ward, ''),
-		           password_hash, role, created_at`,
+		           password_hash, google_id, role, created_at`,
 		strings.TrimSpace(req.FullName),
 		strings.TrimSpace(req.Phone),
 		strings.TrimSpace(req.DefaultAddress),
@@ -830,13 +837,18 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	).Scan(
 		&user.ID, &user.Username, &user.Email, &user.FullName, &user.Phone,
 		&user.DefaultAddress, &user.DefaultProvince, &user.DefaultWard,
-		&pwHash, &user.Role, &user.CreatedAt,
+		&pwHash, &googleID, &user.Role, &user.CreatedAt,
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể cập nhật thông tin cá nhân"})
 		return
 	}
 	user.HasPassword = pwHash.Valid && pwHash.String != ""
+	if googleID.Valid && googleID.String != "" && !user.HasPassword {
+		user.AuthProvider = "google"
+	} else {
+		user.AuthProvider = "local"
+	}
 	uid := user.ID
 	audit.Record(h.DB, audit.Entry{
 		ActorID:    &uid,
@@ -875,28 +887,30 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 		return
 	}
 
-	// If account already has a password, verify current password first
-	if pwHash.Valid && pwHash.String != "" {
-		if req.CurrentPassword == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Vui lòng nhập mật khẩu hiện tại"})
-			return
-		}
-		if bcrypt.CompareHashAndPassword([]byte(pwHash.String), []byte(req.CurrentPassword)) != nil {
-			uid := userID
-			audit.Record(h.DB, audit.Entry{
-				ActorID:    &uid,
-				ActorEmail: email,
-				ActorRole:  role,
-				Action:     "auth_password_change_failed",
-				TargetType: "user",
-				TargetID:   fmt.Sprintf("%d", userID),
-				IPAddress:  h.clientIP(c),
-				Status:     "warning",
-				Details:    "Nhập sai mật khẩu hiện tại khi đổi mật khẩu",
-			})
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Mật khẩu hiện tại không đúng"})
-			return
-		}
+	// Google-only accounts manage authentication via Google and cannot change password here
+	if !pwHash.Valid || pwHash.String == "" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Tài khoản đăng nhập bằng Google không hỗ trợ đổi mật khẩu tại đây"})
+		return
+	}
+	if req.CurrentPassword == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Vui lòng nhập mật khẩu hiện tại"})
+		return
+	}
+	if bcrypt.CompareHashAndPassword([]byte(pwHash.String), []byte(req.CurrentPassword)) != nil {
+		uid := userID
+		audit.Record(h.DB, audit.Entry{
+			ActorID:    &uid,
+			ActorEmail: email,
+			ActorRole:  role,
+			Action:     "auth_password_change_failed",
+			TargetType: "user",
+			TargetID:   fmt.Sprintf("%d", userID),
+			IPAddress:  h.clientIP(c),
+			Status:     "warning",
+			Details:    "Nhập sai mật khẩu hiện tại khi đổi mật khẩu",
+		})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Mật khẩu hiện tại không đúng"})
+		return
 	}
 
 	newHash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), 12)

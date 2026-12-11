@@ -12,6 +12,7 @@ type User struct {
 	DefaultProvince string    `json:"default_province"`
 	DefaultWard     string    `json:"default_ward"`
 	HasPassword     bool      `json:"has_password"`
+	AuthProvider    string    `json:"auth_provider"`
 	PasswordHash    string    `json:"-"`
 	Role            string    `json:"role"`
 	CreatedAt       time.Time `json:"created_at"`
