@@ -20,10 +20,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Go 1.26
+      - name: Set up Go 1.26 (latest security patch)
         uses: actions/setup-go@v5
         with:
           go-version: '1.26'
+          check-latest: true
 
       - name: Tidy, Vet & Unit Tests
         run: |
