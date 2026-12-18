@@ -657,7 +657,7 @@ export default function ProfilePage({
             <button
               type="submit"
               disabled={savingProfile}
-              className="px-7 py-3 rounded-full bg-primary text-on-primary text-sm font-bold hover:opacity-95 disabled:opacity-60 transition-opacity"
+              className="btn-lift px-7 py-3 rounded-full bg-primary text-on-primary text-sm font-bold hover:bg-primary-container disabled:opacity-60"
             >
               {savingProfile ? 'Đang lưu...' : 'Lưu thông tin'}
             </button>
@@ -695,7 +695,7 @@ export default function ProfilePage({
                 return (
                   <div
                     key={order.id}
-                    className="bg-surface-container-lowest clean-card rounded-2xl p-5 md:p-6 space-y-4"
+                    className="bg-surface-container-lowest clean-card clean-card-hover rounded-2xl p-5 md:p-6 space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/50 pb-3">
                       <div>
@@ -725,7 +725,7 @@ export default function ProfilePage({
                         </p>
                       </div>
                       <div className="text-right">
-                        <span className="font-display font-bold text-xl text-primary">
+                        <span className="price-num font-display font-bold text-xl text-primary">
                           {formatVND(order.total_vnd)}
                         </span>
                       </div>

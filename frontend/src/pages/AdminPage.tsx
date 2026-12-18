@@ -369,36 +369,36 @@ export default function AdminPage({ onNavigate, onLogout }: AdminPageProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-surface-container-lowest clean-card rounded-2xl p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="bg-surface-container-lowest clean-card clean-card-hover rounded-2xl p-5">
                 <span className="text-xs font-bold text-on-surface-variant">Doanh thu (trừ hủy)</span>
-                <p className="font-display text-2xl font-bold text-primary mt-1">
+                <p className="price-num font-display text-2xl font-bold text-primary mt-1.5">
                   {formatVND(kpis.revenue)}
                 </p>
               </div>
-              <div className="bg-surface-container-lowest clean-card rounded-2xl p-5">
+              <div className="bg-surface-container-lowest clean-card clean-card-hover rounded-2xl p-5">
                 <span className="text-xs font-bold text-on-surface-variant">Đơn hàng</span>
-                <p className="font-display text-2xl font-bold text-on-surface mt-1">
+                <p className="price-num font-display text-2xl font-bold text-on-surface mt-1.5">
                   {kpis.orderCount}{' '}
                   <span className="text-xs font-sans text-primary">
                     ({kpis.pendingOrders} chờ duyệt)
                   </span>
                 </p>
               </div>
-              <div className="bg-surface-container-lowest clean-card rounded-2xl p-5">
+              <div className="bg-surface-container-lowest clean-card clean-card-hover rounded-2xl p-5">
                 <span className="text-xs font-bold text-on-surface-variant">Sản phẩm</span>
-                <p className="font-display text-2xl font-bold text-on-surface mt-1">
+                <p className="price-num font-display text-2xl font-bold text-on-surface mt-1.5">
                   {kpis.productCount}{' '}
                   <span className="text-xs font-sans text-secondary">
                     ({kpis.lowStock} sắp hết)
                   </span>
                 </p>
               </div>
-              <div className="bg-surface-container-lowest clean-card rounded-2xl p-5">
+              <div className="bg-surface-container-lowest clean-card clean-card-hover rounded-2xl p-5">
                 <span className="text-xs font-bold text-on-surface-variant">
                   Khách hàng / Bài viết
                 </span>
-                <p className="font-display text-2xl font-bold text-on-surface mt-1">
+                <p className="price-num font-display text-2xl font-bold text-on-surface mt-1.5">
                   {kpis.customerCount} / {kpis.postCount}
                 </p>
               </div>

@@ -36,8 +36,8 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md border-b border-outline-variant/60 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center py-4">
+    <header className="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-lg border-b border-outline-variant/65 shadow-craft-sm">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 flex justify-between items-center py-3.5">
         <button
           type="button"
           onClick={() => go('/')}
@@ -46,51 +46,54 @@ export default function Navbar({
           <img
             src="/logo.jpg"
             alt="Ding Dang Crochet Logo"
-            className="w-16 h-16 rounded-full object-cover border border-outline-variant shadow-sm transition-transform duration-200 group-hover:scale-105"
+            className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover border-2 border-outline-variant/80 shadow-craft-sm transition-all duration-300 group-hover:border-primary/60 group-hover:shadow-craft-md"
           />
           <div>
-            <span className="font-display text-2xl font-bold tracking-tight text-on-surface block leading-tight">
+            <span className="font-display text-xl md:text-2xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors duration-200 block leading-tight">
               Ding Dang Crochet
             </span>
-            <span className="text-sm text-on-surface-variant font-semibold">
+            <span className="text-xs md:text-sm text-on-surface-variant font-semibold tracking-wide">
               Tiệm len thủ công ấm áp
             </span>
           </div>
         </button>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Điều hướng chính">
-          {navItems.map((item) => (
-            <button
-              key={item.path}
-              type="button"
-              onClick={() => go(item.path)}
-              className={`text-base font-bold pb-1 transition-colors ${
-                isActive(item.path)
-                  ? 'text-primary border-b-2 border-primary'
-                  : 'text-on-surface-variant hover:text-primary'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="hidden md:flex items-center gap-2 lg:gap-3" aria-label="Điều hướng chính">
+          {navItems.map((item) => {
+            const active = isActive(item.path);
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => go(item.path)}
+                className={`relative px-4 py-2 rounded-full text-[15px] font-bold transition-all duration-200 ${
+                  active
+                    ? 'text-primary bg-primary-fixed/65 shadow-sm'
+                    : 'text-on-surface-variant hover:text-primary hover:bg-surface-container/75'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {user ? (
-            <div className="hidden sm:flex items-center gap-2.5">
+            <div className="hidden sm:flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => go(user.role === 'admin' ? '/admin' : '/profile')}
-                className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-full bg-surface-container-lowest border border-outline-variant/80 text-on-surface hover:border-primary/60 hover:text-primary hover:shadow-craft-sm transition-all duration-200"
                 title={user.role === 'admin' ? 'Trang quản trị' : 'Tài khoản & Đơn hàng'}
               >
                 <span className="material-symbols-outlined text-[18px] text-primary">person</span>
-                <span>{user.full_name}</span>
+                <span className="max-w-[140px] truncate">{user.full_name}</span>
               </button>
               <button
                 type="button"
                 onClick={onLogout}
-                className="text-sm font-bold px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors"
+                className="text-sm font-bold px-4 py-2.5 rounded-full border border-outline-variant/80 text-on-surface-variant hover:text-primary hover:border-primary/60 hover:bg-surface-container-lowest transition-all duration-200"
               >
                 Đăng xuất
               </button>
@@ -99,9 +102,9 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => go('/auth')}
-              className="hidden sm:inline-flex items-center gap-2 text-base font-bold px-5 py-2.5 rounded-full border border-outline-variant text-on-surface hover:border-primary hover:text-primary transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary hover:text-primary hover:shadow-craft-sm transition-all duration-200"
             >
-              <span className="material-symbols-outlined text-[20px]">person</span>
+              <span className="material-symbols-outlined text-[19px]">person</span>
               <span>Đăng nhập</span>
             </button>
           )}
@@ -110,13 +113,13 @@ export default function Navbar({
             type="button"
             aria-label="Giỏ hàng"
             onClick={() => go('/checkout')}
-            className="relative p-3 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors"
+            className="relative p-2.5 md:p-3 rounded-full bg-surface-container-lowest border border-outline-variant/70 hover:border-primary/60 hover:bg-primary-fixed/40 hover:shadow-craft-sm transition-all duration-200"
           >
-            <span className="material-symbols-outlined text-on-surface text-[26px]">
+            <span className="material-symbols-outlined text-on-surface text-[24px]">
               shopping_bag
             </span>
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-primary text-on-primary text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+              <span className="price-num absolute -top-1 -right-1 bg-primary text-on-primary text-[11px] font-extrabold min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center shadow-sm">
                 {cartCount}
               </span>
             )}
@@ -126,7 +129,7 @@ export default function Navbar({
             type="button"
             aria-label="Menu"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2.5 rounded-lg text-on-surface hover:bg-surface-container"
+            className="md:hidden p-2.5 rounded-xl text-on-surface hover:bg-surface-container transition-colors duration-200"
           >
             <span className="material-symbols-outlined text-[26px]">
               {mobileOpen ? 'close' : 'menu'}
@@ -136,26 +139,28 @@ export default function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden bg-surface-container-low border-t border-outline-variant/60 px-6 py-4 space-y-3.5">
+        <div className="md:hidden bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/60 px-6 py-5 space-y-2.5 shadow-craft-md">
           {navItems.map((item) => (
             <button
               key={item.path}
               type="button"
               onClick={() => go(item.path)}
-              className={`block w-full text-left text-base font-bold ${
-                isActive(item.path) ? 'text-primary' : 'text-on-surface-variant'
+              className={`block w-full text-left px-4 py-2.5 rounded-xl text-base font-bold transition-colors ${
+                isActive(item.path)
+                  ? 'bg-primary-fixed/70 text-primary'
+                  : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
               }`}
             >
               {item.label}
             </button>
           ))}
-          <div className="pt-2.5 border-t border-outline-variant/60">
+          <div className="pt-3 mt-2 border-t border-outline-variant/60">
             {user ? (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <button
                   type="button"
                   onClick={() => go(user.role === 'admin' ? '/admin' : '/profile')}
-                  className="block text-base font-bold text-on-surface"
+                  className="block w-full text-left px-4 py-2.5 rounded-xl text-base font-bold text-on-surface hover:bg-surface-container-low"
                 >
                   Tài khoản ({user.full_name})
                 </button>
@@ -165,7 +170,7 @@ export default function Navbar({
                     setMobileOpen(false);
                     onLogout();
                   }}
-                  className="block text-base font-bold text-primary"
+                  className="block w-full text-left px-4 py-2.5 rounded-xl text-base font-bold text-primary hover:bg-primary-fixed/40"
                 >
                   Đăng xuất
                 </button>
@@ -174,7 +179,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => go('/auth')}
-                className="text-base font-bold text-primary"
+                className="block w-full text-center px-4 py-3 rounded-full bg-primary text-on-primary text-base font-bold"
               >
                 Đăng nhập / Đăng ký
               </button>
